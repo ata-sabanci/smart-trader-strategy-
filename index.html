@@ -1,1282 +1,1023 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Trader EP06 — Playing with Candles</title>
-<meta name="description" content="Smart Trader EP06 — A candle-based trading strategy using statistical and mathematical methods for TradingView.">
+<title>Smart Trader — SNIF-OFF 5.1 · Complete Guide</title>
+<meta name="description" content="The complete educational handbook for Smart Trader SNIF-OFF 5.1 Trade Finder indicator by Ata Sabancı. Learn every feature, every alert, every setting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-/* ═══════════════════════════════════════════════
-   CSS RESET & VARIABLES
-   ═══════════════════════════════════════════════ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0a0a14;--bg2:#11111b;--border:#1e1e3a;
-  --blue:#2962ff;--cyan:#00bcd4;--green:#26a69a;--gold:#ffab00;--red:#ef5350;
-  --text:#e1e4ea;--text-dim:#7a7f8c;--text-bright:#ffffff;
-  --font-body:'Outfit',sans-serif;--font-mono:'JetBrains Mono',monospace;
-  --radius:14px;--radius-sm:8px;
+  --bg-deep:#0a0b0f;--bg-card:#12141c;--bg-card-hover:#181b26;--bg-surface:#1a1d28;
+  --border:#1f2233;--border-accent:#2a2d44;
+  --text-primary:#e8e9ed;--text-secondary:#8b8fa3;--text-muted:#565a6e;
+  --green:#06d6a0;--red:#ef476f;--gold:#ffd166;--cyan:#00d4ff;--purple:#a78bfa;
+  --green-dim:rgba(6,214,160,.12);--red-dim:rgba(239,71,111,.12);
+  --gold-dim:rgba(255,209,102,.12);--cyan-dim:rgba(0,212,255,.12);--purple-dim:rgba(167,139,250,.12);
+  --sidebar-w:280px;--header-h:60px;
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.4,0,.2,1);
 }
-html{scroll-behavior:smooth;background:var(--bg)}
-body{font-family:var(--font-body);color:var(--text);background:var(--bg);line-height:1.6;overflow-x:hidden;min-height:100vh}
-a{color:var(--cyan);text-decoration:none;transition:color .2s}
-a:hover{color:var(--blue)}
-img{max-width:100%;display:block}
+html{scroll-behavior:smooth;font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--font-body);background:var(--bg-deep);color:var(--text-primary);line-height:1.7;overflow-x:hidden}
+::selection{background:var(--cyan);color:var(--bg-deep)}
 
-/* ═══════════════════════════════════════════════
-   RTL SUPPORT
-   ═══════════════════════════════════════════════ */
-html[dir="rtl"]{direction:rtl;text-align:right}
-html[dir="rtl"] .timeline-marker{left:auto;right:-8px}
-html[dir="rtl"] .timeline::before{left:auto;right:7px}
-html[dir="rtl"] .timeline-content{margin-left:0;margin-right:40px}
-html[dir="rtl"] .ep-num{margin-right:0;margin-left:16px}
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:var(--border-accent);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
 
-/* ═══════════════════════════════════════════════
-   BACKGROUND GRID
-   ═══════════════════════════════════════════════ */
-body::before{
-  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:
-    linear-gradient(rgba(41,98,255,.04) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(41,98,255,.04) 1px,transparent 1px);
-  background-size:60px 60px;
-}
+/* ── Header ── */
+.site-header{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:rgba(10,11,15,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);z-index:100;display:flex;align-items:center;padding:0 24px}
+.header-brand{display:flex;align-items:center;gap:12px}
+.header-brand .logo-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),var(--green));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--bg-deep);font-family:var(--font-mono)}
+.header-brand h1{font-family:var(--font-body);font-size:15px;font-weight:600;letter-spacing:.02em}
+.header-brand h1 span{color:var(--text-muted);font-weight:400;margin-left:6px;font-size:13px}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.btn-tv{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),var(--green));color:var(--bg-deep);font-weight:600;font-size:13px;text-decoration:none;transition:all .25s var(--ease);border:none;cursor:pointer}
+.btn-tv:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,212,255,.3)}
+.btn-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:transparent;color:var(--text-secondary);font-weight:500;font-size:13px;text-decoration:none;border:1px solid var(--border);transition:all .25s var(--ease)}
+.btn-outline:hover{border-color:var(--text-muted);color:var(--text-primary)}
+.hamburger{display:none;background:none;border:none;color:var(--text-primary);cursor:pointer;padding:8px}
+.hamburger svg{width:24px;height:24px}
 
-/* ═══════════════════════════════════════════════
-   GLOW ORBS
-   ═══════════════════════════════════════════════ */
-.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:.35}
-.orb-1{width:500px;height:500px;background:var(--blue);top:-150px;left:-100px}
-.orb-2{width:400px;height:400px;background:var(--cyan);bottom:-100px;right:-80px}
-.orb-3{width:300px;height:300px;background:var(--green);top:50%;left:60%;opacity:.2}
+/* ── Sidebar ── */
+.sidebar{position:fixed;top:var(--header-h);left:0;width:var(--sidebar-w);height:calc(100vh - var(--header-h));background:var(--bg-card);border-right:1px solid var(--border);overflow-y:auto;z-index:90;padding:20px 0;transition:transform .3s var(--ease)}
+.sidebar-search{padding:0 16px 16px;position:sticky;top:0;background:var(--bg-card);z-index:2}
+.sidebar-search input{width:100%;padding:10px 14px 10px 38px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);font-size:13px;font-family:var(--font-body);outline:none;transition:border-color .2s}
+.sidebar-search input:focus{border-color:var(--cyan)}
+.sidebar-search .search-icon{position:absolute;left:28px;top:12px;color:var(--text-muted);pointer-events:none}
+.sidebar-search .search-icon svg{width:16px;height:16px}
+.nav-group{margin-bottom:8px}
+.nav-group-title{padding:8px 20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+.nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13.5px;color:var(--text-secondary);text-decoration:none;transition:all .15s;border-left:2px solid transparent;cursor:pointer}
+.nav-link:hover{color:var(--text-primary);background:rgba(255,255,255,.03)}
+.nav-link.active{color:var(--cyan);border-left-color:var(--cyan);background:rgba(0,212,255,.05)}
+.nav-link .nav-emoji{font-size:15px;flex-shrink:0;width:22px;text-align:center}
 
-/* ═══════════════════════════════════════════════
-   ANIMATIONS
-   ═══════════════════════════════════════════════ */
-@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
-@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes growLine{from{height:0}to{height:100%}}
-.anim-up{opacity:0;animation:fadeInUp .7s ease forwards}
-.anim-fade{opacity:0;animation:fadeIn .6s ease forwards}
-.anim-d1{animation-delay:.1s}.anim-d2{animation-delay:.2s}.anim-d3{animation-delay:.3s}
-.anim-d4{animation-delay:.4s}.anim-d5{animation-delay:.5s}.anim-d6{animation-delay:.6s}
+/* ── Main ── */
+.main{margin-left:var(--sidebar-w);margin-top:var(--header-h);min-height:calc(100vh - var(--header-h))}
+.content{max-width:860px;margin:0 auto;padding:48px 40px 120px}
 
-/* ═══════════════════════════════════════════════
-   LAYOUT
-   ═══════════════════════════════════════════════ */
-.container{max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
-section{padding:80px 0}
-@media(max-width:600px){section{padding:50px 0}.container{padding:0 16px}}
-.section-title{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;margin-bottom:12px;color:var(--text-bright)}
-.section-sub{color:var(--text-dim);font-size:1.05rem;margin-bottom:40px;max-width:600px}
+/* ── Sections ── */
+.section{margin-bottom:72px;animation:fadeUp .5s var(--ease) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.section-label{font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.section-title{font-family:var(--font-display);font-size:clamp(28px,4vw,38px);font-weight:800;line-height:1.2;margin-bottom:16px;color:var(--text-primary)}
+.section-subtitle{font-size:17px;color:var(--text-secondary);line-height:1.7;margin-bottom:32px;max-width:640px}
+.section p{margin-bottom:16px;color:var(--text-secondary);font-size:15px;line-height:1.8}
+.section p strong{color:var(--text-primary);font-weight:600}
 
-/* ═══════════════════════════════════════════════
-   SECTION 1 — LANGUAGE SWITCHER
-   ═══════════════════════════════════════════════ */
-.lang-bar{
-  position:fixed;top:0;left:0;right:0;z-index:1000;
-  background:rgba(10,10,20,.92);backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--border);padding:10px 0;
-}
-.lang-bar .container{display:flex;align-items:center;justify-content:center;gap:8px}
-.lang-btn{
-  padding:6px 18px;border-radius:20px;border:1px solid var(--border);
-  background:transparent;color:var(--text-dim);cursor:pointer;
-  font-family:var(--font-body);font-size:.85rem;font-weight:500;transition:all .25s;
-}
-.lang-btn:hover{border-color:var(--blue);color:var(--text)}
-.lang-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+/* ── Hero ── */
+.hero{padding:80px 40px 64px;text-align:center;position:relative;overflow:hidden;max-width:860px;margin:0 auto}
+.hero::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(0,212,255,.06) 0%,transparent 70%);pointer-events:none}
+.hero .section-label{font-size:13px;letter-spacing:.15em}
+.hero .section-title{font-size:clamp(34px,5vw,52px);margin-bottom:20px;background:linear-gradient(135deg,var(--text-primary) 40%,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero .section-subtitle{margin:0 auto 36px;max-width:560px;font-size:18px}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:var(--bg-card);border:1px solid var(--border);font-size:12px;color:var(--text-muted);margin-top:28px}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-/* ═══════════════════════════════════════════════
-   SECTION 2 — HERO
-   ═══════════════════════════════════════════════ */
-.hero{padding-top:120px;text-align:center}
-.hero-badge{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:6px 16px;border-radius:20px;border:1px solid var(--green);
-  font-size:.8rem;color:var(--green);margin-bottom:24px;font-weight:500;
-  background:rgba(38,166,154,.08);
-}
-.hero-badge .pulse-dot{
-  width:8px;height:8px;border-radius:50%;background:var(--green);
-  animation:pulse 2s ease infinite;
-}
-.hero h1{
-  font-size:clamp(2.4rem,7vw,4.2rem);font-weight:800;
-  background:linear-gradient(135deg,var(--text-bright),var(--cyan));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;margin-bottom:12px;line-height:1.15;
-}
-.hero .subtitle{
-  font-size:clamp(1.1rem,3vw,1.5rem);color:var(--text-dim);font-weight:300;
-  font-family:var(--font-mono);
-}
+/* ── Cards ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:32px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;transition:all .25s var(--ease)}
+.card:hover{border-color:var(--border-accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.card h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.card p{font-size:13px;color:var(--text-secondary);line-height:1.6;margin:0}
 
-/* ═══════════════════════════════════════════════
-   SECTION 3 — POLL
-   ═══════════════════════════════════════════════ */
-.poll-section{text-align:center}
-.poll-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
-  padding:40px;max-width:520px;margin:0 auto;
-}
-.poll-card .vote-btn{
-  display:inline-block;padding:12px 36px;border-radius:var(--radius-sm);
-  background:var(--blue);color:#fff;font-weight:600;font-size:1rem;
-  border:none;cursor:pointer;transition:all .25s;margin-top:20px;
-  font-family:var(--font-body);
-}
-.poll-card .vote-btn:hover{background:#1e50d4;transform:translateY(-2px);box-shadow:0 8px 30px rgba(41,98,255,.3)}
+/* ── Accordion ── */
+.accordion{margin-bottom:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg-card)}
+.accordion-trigger{width:100%;padding:18px 20px;display:flex;align-items:center;gap:12px;background:none;border:none;color:var(--text-primary);font-family:var(--font-body);font-size:14.5px;font-weight:500;text-align:left;cursor:pointer;transition:background .15s}
+.accordion-trigger:hover{background:rgba(255,255,255,.02)}
+.accordion-trigger .acc-icon{font-size:18px;flex-shrink:0;width:28px;text-align:center}
+.accordion-trigger .acc-arrow{margin-left:auto;color:var(--text-muted);transition:transform .25s var(--ease);font-size:12px}
+.accordion-trigger[aria-expanded="true"] .acc-arrow{transform:rotate(180deg)}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .35s var(--ease)}
+.accordion-body.open{max-height:3000px}
+.accordion-content{padding:0 20px 20px;font-size:14px;color:var(--text-secondary);line-height:1.8}
+.accordion-content p{margin-bottom:12px}
+.accordion-content strong{color:var(--text-primary)}
 
-/* ═══════════════════════════════════════════════
-   SECTION 4 — WHAT IS THIS
-   ═══════════════════════════════════════════════ */
-.what-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
-  padding:40px;text-align:center;max-width:700px;margin:0 auto;
-  font-size:1.1rem;line-height:1.8;
-}
+/* ── Color tags ── */
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;font-family:var(--font-mono);white-space:nowrap}
+.tag-green{background:var(--green-dim);color:var(--green)}
+.tag-red{background:var(--red-dim);color:var(--red)}
+.tag-gold{background:var(--gold-dim);color:var(--gold)}
+.tag-cyan{background:var(--cyan-dim);color:var(--cyan)}
+.tag-purple{background:var(--purple-dim);color:var(--purple)}
+.tag-grey{background:rgba(86,90,110,.15);color:var(--text-muted)}
 
-/* ═══════════════════════════════════════════════
-   SECTION 5 — TIER CARDS
-   ═══════════════════════════════════════════════ */
-.tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:24px}
-.tier-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
-  padding:32px 24px;text-align:center;transition:transform .3s,box-shadow .3s;
-  position:relative;overflow:hidden;
-}
-.tier-card::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:3px;
-}
-.tier-card.green::before{background:var(--green)}
-.tier-card.blue::before{background:var(--blue)}
-.tier-card.gold::before{background:var(--gold)}
-.tier-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
-.tier-card h3{font-size:1.2rem;font-weight:700;margin-bottom:10px;color:var(--text-bright)}
-.tier-card p{color:var(--text-dim);font-size:.95rem}
-.tier-card.green h3{color:var(--green)}
-.tier-card.blue h3{color:var(--blue)}
-.tier-card.gold h3{color:var(--gold)}
-.tier-msg{text-align:center;color:var(--text-dim);font-style:italic;font-size:1rem}
+/* ── Signal State cards ── */
+.signal-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:10px;transition:border-color .2s}
+.signal-card:hover{border-color:var(--border-accent)}
+.signal-card .signal-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.signal-card .signal-name{font-weight:600;font-size:14px}
+.signal-card .signal-desc{font-size:13.5px;color:var(--text-secondary);line-height:1.7}
+.signal-card .signal-example{margin-top:10px;padding:12px 16px;border-radius:8px;background:var(--bg-surface);font-size:13px;color:var(--text-muted);line-height:1.6;border-left:3px solid var(--border-accent)}
+.signal-card .signal-example strong{color:var(--text-secondary)}
 
-/* ═══════════════════════════════════════════════
-   SECTION 6 — FEATURES GRID
-   ═══════════════════════════════════════════════ */
-.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.feat-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
-  padding:28px;transition:transform .3s,border-color .3s;
-}
-.feat-card:hover{transform:translateY(-3px);border-color:var(--blue)}
-.feat-card .icon{font-size:1.8rem;margin-bottom:12px}
-.feat-card h3{font-size:1.05rem;font-weight:600;margin-bottom:8px;color:var(--text-bright)}
-.feat-card p{color:var(--text-dim);font-size:.9rem;line-height:1.6}
+/* ── Alert table ── */
+.alert-table{width:100%;border-collapse:separate;border-spacing:0;margin:20px 0 32px;font-size:13px}
+.alert-table th{padding:10px 14px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);background:var(--bg-surface);border-bottom:1px solid var(--border)}
+.alert-table th:first-child{border-radius:8px 0 0 0}
+.alert-table th:last-child{border-radius:0 8px 0 0}
+.alert-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text-secondary);vertical-align:top}
+.alert-table tr:hover td{background:rgba(255,255,255,.015)}
+.alert-table code{font-family:var(--font-mono);font-size:12px;color:var(--cyan);background:var(--cyan-dim);padding:2px 6px;border-radius:4px}
 
-/* ═══════════════════════════════════════════════
-   SECTION 7 — ROADMAP TIMELINE
-   ═══════════════════════════════════════════════ */
-.timeline{position:relative;padding-left:32px;margin-top:20px}
-.timeline::before{
-  content:'';position:absolute;top:0;bottom:0;left:7px;width:2px;
-  background:linear-gradient(180deg,var(--blue),var(--border));
-}
-.timeline-item{position:relative;margin-bottom:36px}
-.timeline-item:last-child{margin-bottom:0}
-.timeline-marker{
-  position:absolute;left:-8px;top:4px;width:16px;height:16px;
-  border-radius:50%;border:2px solid var(--border);background:var(--bg);z-index:2;
-}
-.timeline-item.active .timeline-marker{
-  border-color:var(--blue);background:var(--blue);
-  box-shadow:0 0 16px rgba(41,98,255,.5);
-}
-.timeline-content{margin-left:40px}
-.timeline-content h4{font-size:1.05rem;font-weight:600;color:var(--text-bright);margin-bottom:4px}
-.timeline-content .status{font-size:.8rem;font-weight:600;padding:3px 12px;border-radius:12px;display:inline-block}
-.timeline-item.active .status{background:rgba(41,98,255,.15);color:var(--blue)}
-.timeline-item:not(.active) .status{background:rgba(122,127,140,.12);color:var(--text-dim)}
+/* ── Scenario Table ── */
+.scenario-grid{display:grid;gap:10px;margin:20px 0}
+.scenario-item{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 18px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;transition:border-color .2s}
+.scenario-item:hover{border-color:var(--border-accent)}
+.scenario-id{font-family:var(--font-mono);font-size:20px;display:flex;align-items:flex-start;justify-content:center;padding-top:2px}
+.scenario-body h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.scenario-body p{font-size:13px;color:var(--text-secondary);line-height:1.6;margin:0}
+.scenario-body .scenario-example{margin-top:8px;padding:10px 14px;border-radius:6px;background:var(--bg-surface);font-size:12.5px;color:var(--text-muted);line-height:1.5}
 
-/* ═══════════════════════════════════════════════
-   SECTION 8 — QUIZ
-   ═══════════════════════════════════════════════ */
-.quiz-trigger{text-align:center}
-.quiz-btn{
-  padding:16px 48px;border-radius:var(--radius);font-size:1.1rem;font-weight:700;
-  background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:none;
-  cursor:pointer;font-family:var(--font-body);transition:all .3s;
-}
-.quiz-btn:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(41,98,255,.35)}
+/* ── Color Legend ── */
+.color-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:20px 0}
+.color-item{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border)}
+.color-dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+.color-item span{font-size:13px}
 
-/* QUIZ MODAL */
-.quiz-overlay{
-  position:fixed;inset:0;z-index:2000;background:rgba(6,6,12,.97);
-  display:none;flex-direction:column;overflow-y:auto;
-  backdrop-filter:blur(8px);
-}
-.quiz-overlay.open{display:flex}
-.quiz-wrap{max-width:680px;width:100%;margin:0 auto;padding:40px 24px;flex:1;display:flex;flex-direction:column;justify-content:center}
-.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
-.quiz-close{background:none;border:1px solid var(--border);color:var(--text-dim);padding:6px 16px;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);font-size:.85rem;transition:all .2s}
-.quiz-close:hover{border-color:var(--red);color:var(--red)}
-.quiz-progress{margin-bottom:32px}
-.quiz-progress-bar{height:4px;background:var(--border);border-radius:4px;overflow:hidden}
-.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .4s ease;border-radius:4px}
-.quiz-progress-text{font-size:.85rem;color:var(--text-dim);margin-bottom:8px;font-family:var(--font-mono)}
-.quiz-question{font-size:clamp(1.1rem,3vw,1.35rem);font-weight:600;color:var(--text-bright);margin-bottom:24px;line-height:1.5}
-.quiz-options{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
-.quiz-opt{
-  padding:16px 20px;border:1px solid var(--border);border-radius:var(--radius-sm);
-  background:var(--bg2);color:var(--text);cursor:pointer;font-size:1rem;
-  font-family:var(--font-body);transition:all .25s;text-align:inherit;
-  display:flex;align-items:center;gap:12px;
-}
-.quiz-opt:hover:not(.disabled){border-color:var(--blue);background:rgba(41,98,255,.06)}
-.quiz-opt .opt-letter{
-  min-width:32px;height:32px;border-radius:50%;border:1px solid var(--border);
-  display:flex;align-items:center;justify-content:center;font-weight:600;
-  font-size:.85rem;flex-shrink:0;transition:all .25s;
-}
-.quiz-opt.correct{border-color:var(--green);background:rgba(38,166,154,.1)}
-.quiz-opt.correct .opt-letter{background:var(--green);border-color:var(--green);color:#fff}
-.quiz-opt.wrong{border-color:var(--red);background:rgba(239,83,80,.08)}
-.quiz-opt.wrong .opt-letter{background:var(--red);border-color:var(--red);color:#fff}
-.quiz-opt.disabled{cursor:default;opacity:.6}
-.quiz-opt.disabled.correct{opacity:1}
-.quiz-explanation{
-  padding:20px;border-radius:var(--radius-sm);margin-bottom:20px;
-  border:1px solid var(--border);line-height:1.7;font-size:.95rem;
-  display:none;
-}
-.quiz-explanation.show{display:block}
-.quiz-explanation.correct-exp{background:rgba(38,166,154,.08);border-color:rgba(38,166,154,.3);color:var(--green)}
-.quiz-explanation.wrong-exp{background:rgba(239,83,80,.06);border-color:rgba(239,83,80,.25);color:var(--red)}
-.quiz-explanation .exp-label{font-weight:700;display:block;margin-bottom:6px;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px}
-.quiz-explanation .exp-text{color:var(--text);line-height:1.7}
-.quiz-next-btn{
-  padding:12px 36px;border-radius:var(--radius-sm);font-size:1rem;font-weight:600;
-  background:var(--blue);color:#fff;border:none;cursor:pointer;
-  font-family:var(--font-body);transition:all .25s;display:none;
-}
-.quiz-next-btn:hover{background:#1e50d4}
-.quiz-next-btn.show{display:inline-block}
+/* ── Info callout ── */
+.callout{padding:16px 20px;border-radius:10px;margin:20px 0;font-size:14px;line-height:1.7}
+.callout-info{background:var(--cyan-dim);border:1px solid rgba(0,212,255,.2);color:var(--cyan)}
+.callout-warn{background:var(--gold-dim);border:1px solid rgba(255,209,102,.2);color:var(--gold)}
+.callout-tip{background:var(--green-dim);border:1px solid rgba(6,214,160,.2);color:var(--green)}
+.callout strong{color:inherit}
 
-/* QUIZ RESULT */
-.quiz-result{display:none;text-align:center}
-.quiz-result.show{display:block}
-.quiz-result .score{font-size:clamp(2.5rem,8vw,4rem);font-weight:800;font-family:var(--font-mono);margin-bottom:12px}
-.quiz-result .score.high{color:var(--green)}
-.quiz-result .score.mid{color:var(--gold)}
-.quiz-result .score.low{color:var(--cyan)}
-.quiz-result .tier-text{font-size:1.15rem;color:var(--text);margin-bottom:28px;line-height:1.6}
-.quiz-result .vote-link{
-  display:inline-block;padding:12px 36px;border-radius:var(--radius-sm);
-  background:var(--blue);color:#fff;font-weight:600;font-size:1rem;
-  border:none;cursor:pointer;font-family:var(--font-body);transition:all .25s;
-}
-.quiz-result .vote-link:hover{background:#1e50d4;transform:translateY(-2px)}
+/* ── Steps ── */
+.steps{counter-reset:step;margin:20px 0}
+.step{counter-increment:step;display:flex;gap:16px;padding:16px 0;position:relative}
+.step::before{content:counter(step);width:32px;height:32px;border-radius:50%;background:var(--bg-surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--cyan);flex-shrink:0}
+.step:not(:last-child)::after{content:'';position:absolute;left:15px;top:52px;bottom:0;width:1px;background:var(--border)}
+.step-content h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.step-content p{font-size:13.5px;color:var(--text-secondary);margin:0}
 
-/* ═══════════════════════════════════════════════
-   SECTION 9 — AUTHOR
-   ═══════════════════════════════════════════════ */
-.author-section{text-align:center}
-.author-avatar{
-  width:88px;height:88px;border-radius:50%;margin:0 auto 16px;
-  background:linear-gradient(135deg,var(--blue),var(--cyan));
-  display:flex;align-items:center;justify-content:center;
-  font-size:1.6rem;font-weight:800;color:#fff;font-family:var(--font-mono);
-}
-.author-name{font-size:1.5rem;font-weight:700;color:var(--text-bright);margin-bottom:4px}
-.author-handle{color:var(--cyan);font-family:var(--font-mono);font-size:.95rem;margin-bottom:12px}
-.author-badge{
-  display:inline-flex;align-items:center;gap:6px;padding:5px 14px;
-  border-radius:16px;border:1px solid var(--gold);color:var(--gold);
-  font-size:.8rem;font-weight:600;background:rgba(255,171,0,.08);
-}
+/* ── Setting Item ── */
+.setting-item{padding:14px 18px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.setting-item h4{font-size:13.5px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.setting-item h4 .setting-default{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);font-weight:400}
+.setting-item p{font-size:13px;color:var(--text-secondary);margin:0;line-height:1.6}
 
-/* ═══════════════════════════════════════════════
-   SECTION 10 — EPISODE CARDS
-   ═══════════════════════════════════════════════ */
-.ep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.ep-card{
-  display:flex;align-items:center;padding:18px 20px;
-  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
-  transition:all .3s;
-}
-.ep-card:hover{border-color:var(--blue);transform:translateY(-2px)}
-.ep-num{
-  font-family:var(--font-mono);font-weight:700;font-size:.85rem;
-  color:var(--text-dim);background:rgba(255,255,255,.04);
-  padding:6px 12px;border-radius:var(--radius-sm);margin-right:16px;flex-shrink:0;
-}
-.ep-card .ep-title{font-weight:600;color:var(--text);font-size:.95rem;flex:1}
-.ep-card .ep-arrow{color:var(--text-dim);margin-left:8px;font-size:1.1rem}
-.ep-card.highlight{
-  border-color:var(--gold);background:rgba(255,171,0,.04);
-}
-.ep-card.highlight .ep-num{color:var(--gold);background:rgba(255,171,0,.1)}
-.ep-card.highlight .ep-title{color:var(--gold)}
-.ep-card.highlight .ep-tag{
-  font-size:.7rem;font-weight:600;color:var(--gold);
-  background:rgba(255,171,0,.12);padding:2px 10px;border-radius:10px;
-  margin-left:auto;flex-shrink:0;
-}
+/* ── Footer ── */
+.site-footer{border-top:1px solid var(--border);padding:40px;text-align:center;color:var(--text-muted);font-size:13px;line-height:1.8}
+.site-footer a{color:var(--cyan);text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
+.footer-links{display:flex;gap:24px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
 
-/* ═══════════════════════════════════════════════
-   SECTION 11 — CTA
-   ═══════════════════════════════════════════════ */
-.cta-section{text-align:center}
-.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:28px}
-.cta-primary{
-  padding:14px 40px;border-radius:var(--radius-sm);font-size:1rem;font-weight:700;
-  background:var(--blue);color:#fff;border:none;cursor:pointer;
-  font-family:var(--font-body);transition:all .3s;display:inline-block;
-}
-.cta-primary:hover{background:#1e50d4;transform:translateY(-2px);box-shadow:0 8px 30px rgba(41,98,255,.3);color:#fff}
-.cta-secondary{
-  padding:14px 40px;border-radius:var(--radius-sm);font-size:1rem;font-weight:600;
-  background:transparent;color:var(--text);border:1px solid var(--border);
-  cursor:pointer;font-family:var(--font-body);transition:all .3s;display:inline-block;
-}
-.cta-secondary:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+/* ── Search highlight ── */
+.search-highlight{background:var(--gold-dim);color:var(--gold);padding:1px 3px;border-radius:3px}
 
-/* ═══════════════════════════════════════════════
-   SECTION 12 — FOOTER
-   ═══════════════════════════════════════════════ */
-footer{
-  border-top:1px solid var(--border);padding:28px 0;text-align:center;
-  color:var(--text-dim);font-size:.85rem;position:relative;z-index:1;
-}
-footer a{color:var(--cyan)}
+/* ── No results ── */
+.no-results{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;display:none}
 
-/* ═══════════════════════════════════════════════
-   UTILITIES
-   ═══════════════════════════════════════════════ */
-[data-lang]{display:none}
-[data-lang="en"]{display:block}
-span[data-lang]{display:none}
-span[data-lang="en"]{display:inline}
-.inline-lang{display:none}
-.inline-lang[data-lang="en"]{display:inline}
+/* ── Responsive ── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85}
+  .sidebar-overlay.show{display:block}
+  .main{margin-left:0}
+  .content{padding:32px 20px 100px}
+  .hamburger{display:block}
+  .hero{padding:48px 20px 40px}
+  .header-actions .btn-outline{display:none}
+}
 @media(max-width:600px){
-  .lang-btn{padding:5px 12px;font-size:.78rem}
-  .quiz-wrap{padding:24px 16px}
+  .card-grid{grid-template-columns:1fr}
+  .color-legend{grid-template-columns:1fr}
+  .alert-table{font-size:12px}
+  .alert-table th,.alert-table td{padding:8px 10px}
 }
+
+/* ── Divider ── */
+.divider{height:1px;background:var(--border);margin:48px 0}
+
+/* ── Visibility for search filtering ── */
+.section.hidden{display:none}
 </style>
 </head>
 <body>
-<!-- GLOW ORBS -->
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 1 — LANGUAGE SWITCHER
-     ══════════════════════════════════════════════════════════ -->
-<nav class="lang-bar">
-  <div class="container">
-    <button class="lang-btn active" onclick="setLang('en')">English</button>
-    <button class="lang-btn" onclick="setLang('tr')">Türkçe</button>
-    <button class="lang-btn" onclick="setLang('ar')">العربية</button>
+<!-- ═══ HEADER ═══ -->
+<header class="site-header">
+  <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="header-brand">
+    <div class="logo-mark">ST</div>
+    <h1>SNIF-OFF 5.1<span>Complete Guide</span></h1>
+  </div>
+  <div class="header-actions">
+    <a href="https://www.tradingview.com/u/ata_sabanci/#published-scripts" target="_blank" rel="noopener" class="btn-outline">TradingView Profile</a>
+    <a href="https://www.tradingview.com/script/EDyXsADY-Smart-Trader-SNIF-OFF-5-1-Trade-Finder-By-Ata-Sabanci/" target="_blank" rel="noopener" class="btn-tv">Get the Indicator →</a>
+  </div>
+</header>
+
+<!-- ═══ SIDEBAR ═══ -->
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-search">
+    <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+    <input type="text" id="searchInput" placeholder="Search terms, features..." oninput="filterSections(this.value)">
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Getting Started</div>
+    <a class="nav-link" href="#welcome"><span class="nav-emoji">🏠</span>Welcome</a>
+    <a class="nav-link" href="#quickstart"><span class="nav-emoji">🚀</span>Quick Start</a>
+    <a class="nav-link" href="#dashboard"><span class="nav-emoji">📊</span>The Dashboard</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Core Modules</div>
+    <a class="nav-link" href="#trend"><span class="nav-emoji">📈</span>Trend Engine</a>
+    <a class="nav-link" href="#efficiency"><span class="nav-emoji">⚡</span>Candle Efficiency</a>
+    <a class="nav-link" href="#volume"><span class="nav-emoji">📦</span>Volume Intelligence</a>
+    <a class="nav-link" href="#footprint"><span class="nav-emoji">🔬</span>Volume Footprint</a>
+    <a class="nav-link" href="#grouping"><span class="nav-emoji">📐</span>Grouping & Leaders</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Reference</div>
+    <a class="nav-link" href="#alerts"><span class="nav-emoji">🔔</span>All Alerts (54)</a>
+    <a class="nav-link" href="#settings"><span class="nav-emoji">⚙️</span>Settings Reference</a>
+    <a class="nav-link" href="#glossary"><span class="nav-emoji">📖</span>Glossary</a>
+    <a class="nav-link" href="#faq"><span class="nav-emoji">❓</span>FAQ</a>
+    <a class="nav-link" href="#about"><span class="nav-emoji">👤</span>About</a>
   </div>
 </nav>
 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 2 — HERO
-     ══════════════════════════════════════════════════════════ -->
-<section class="hero">
-  <div class="container">
-    <div class="hero-badge anim-up">
-      <span class="pulse-dot"></span>
-      <span data-lang="en">Development in Progress</span>
-      <span data-lang="tr">Geliştirme Devam Ediyor</span>
-      <span data-lang="ar">التطوير جارٍ</span>
-    </div>
-    <h1 class="anim-up anim-d1">Smart Trader EP06</h1>
-    <p class="subtitle anim-up anim-d2">
-      <span data-lang="en">Playing with Candles</span>
-      <span data-lang="tr">Mumlarla Oynamak</span>
-      <span data-lang="ar">اللعب بالشموع</span>
-    </p>
-  </div>
-</section>
+<!-- ═══ MAIN CONTENT ═══ -->
+<main class="main">
+<div class="content">
 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 3 — COMMUNITY POLL
-     ══════════════════════════════════════════════════════════ -->
-<section class="poll-section">
-  <div class="container">
-    <h2 class="section-title anim-up" style="text-align:center">
-      <span data-lang="en">Your Voice, Our Direction</span>
-      <span data-lang="tr">Sesiniz, Yönümüz</span>
-      <span data-lang="ar">صوتكم، وجهتنا</span>
-    </h2>
-    <div class="poll-card anim-up anim-d2">
-      <p style="color:var(--text-dim);margin-bottom:8px">
-        <span data-lang="en">Help shape EP06 — vote in the community poll</span>
-        <span data-lang="tr">EP06'yı şekillendirin — topluluk anketine katılın</span>
-        <span data-lang="ar">ساهم في تشكيل EP06 — صوّت في استطلاع المجتمع</span>
-      </p>
-      <a href="https://x.com/sabanci_ata/status/2025126286104875397" target="_blank" rel="noopener" class="vote-btn" data-lang="en">Vote Now</a>
-      <a href="https://x.com/sabanci_ata/status/2025126782593089632" target="_blank" rel="noopener" class="vote-btn" data-lang="tr">Oy Ver</a>
-      <a href="https://x.com/sabanci_ata/status/2025126596294725807" target="_blank" rel="noopener" class="vote-btn" data-lang="ar">صوّت الآن</a>
-    </div>
+<!-- ═══ HERO ═══ -->
+<div class="hero" id="welcome">
+  <div class="section-label">Smart Trader — SNIF-OFF 5.1 · Trade Finder</div>
+  <h1 class="section-title">Complete Educational Guide</h1>
+  <p class="section-subtitle">Everything you need to understand and master the indicator — every feature, every term, every alert. Zero guesswork.</p>
+  <div class="hero-actions">
+    <a href="https://www.tradingview.com/script/EDyXsADY-Smart-Trader-SNIF-OFF-5-1-Trade-Finder-By-Ata-Sabanci/" target="_blank" rel="noopener" class="btn-tv">Get the Indicator on TradingView →</a>
+    <a href="#quickstart" class="btn-outline">Start Learning ↓</a>
   </div>
-</section>
-
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 4 — WHAT IS THIS STRATEGY?
-     ══════════════════════════════════════════════════════════ -->
-<section>
-  <div class="container">
-    <h2 class="section-title anim-up" style="text-align:center">
-      <span data-lang="en">What Is This Strategy?</span>
-      <span data-lang="tr">Bu Strateji Nedir?</span>
-      <span data-lang="ar">ما هذه الاستراتيجية؟</span>
-    </h2>
-    <div class="what-card anim-up anim-d2">
-      <p data-lang="en">A candle-based trading strategy using statistical and mathematical methods. Available to ALL TradingView users — from Free to Ultimate.</p>
-      <p data-lang="tr">İstatistiksel ve matematiksel yöntemler kullanan mum bazlı bir işlem stratejisi. Tüm TradingView kullanıcılarına açık — Free'den Ultimate'e.</p>
-      <p data-lang="ar">استراتيجية تداول مبنية على الشموع باستخدام أساليب إحصائية ورياضية. متاحة لجميع مستخدمي TradingView — من المجاني للأعلى.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 5 — TIER SYSTEM
-     ══════════════════════════════════════════════════════════ -->
-<section>
-  <div class="container">
-    <h2 class="section-title anim-up" style="text-align:center">
-      <span data-lang="en">Tier System</span>
-      <span data-lang="tr">Katman Sistemi</span>
-      <span data-lang="ar">نظام المستويات</span>
-    </h2>
-    <div class="tier-grid">
-      <div class="tier-card green anim-up anim-d1">
-        <h3>
-          <span data-lang="en">Free / Basic</span>
-          <span data-lang="tr">Free / Basic</span>
-          <span data-lang="ar">مجاني / أساسي</span>
-        </h3>
-        <p>
-          <span data-lang="en">OHLC candle data</span>
-          <span data-lang="tr">OHLC mum verisi</span>
-          <span data-lang="ar">بيانات شموع OHLC</span>
-        </p>
-      </div>
-      <div class="tier-card blue anim-up anim-d2">
-        <h3>
-          <span data-lang="en">Essential / Plus</span>
-          <span data-lang="tr">Essential / Plus</span>
-          <span data-lang="ar">متوسط / بلس</span>
-        </h3>
-        <p>
-          <span data-lang="en">Intrabar volume calculations</span>
-          <span data-lang="tr">İntrabar hacim hesaplamaları</span>
-          <span data-lang="ar">حسابات الحجم الداخلي</span>
-        </p>
-      </div>
-      <div class="tier-card gold anim-up anim-d3">
-        <h3>
-          <span data-lang="en">Premium / Ultimate</span>
-          <span data-lang="tr">Premium / Ultimate</span>
-          <span data-lang="ar">بريميوم / ألتيميت</span>
-        </h3>
-        <p>
-          <span data-lang="en">Footprint order flow</span>
-          <span data-lang="tr">Footprint emir akışı</span>
-          <span data-lang="ar">تدفق الأوامر Footprint</span>
-        </p>
-      </div>
-    </div>
-    <p class="tier-msg anim-up anim-d4">
-      <span data-lang="en">Same strategy, deeper data at each level</span>
-      <span data-lang="tr">Aynı strateji, her seviyede daha derin veri</span>
-      <span data-lang="ar">نفس الاستراتيجية، بيانات أعمق في كل مستوى</span>
-    </p>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 6 — FEATURES
-     ══════════════════════════════════════════════════════════ -->
-<section>
-  <div class="container">
-    <h2 class="section-title anim-up" style="text-align:center">
-      <span data-lang="en">Strategy Features</span>
-      <span data-lang="tr">Strateji Özellikleri</span>
-      <span data-lang="ar">مميزات الاستراتيجية</span>
-    </h2>
-    <div class="features-grid">
-      <div class="feat-card anim-up anim-d1">
-        <div class="icon">📐</div>
-        <h3><span data-lang="en">Entry Logic</span><span data-lang="tr">Giriş Mantığı</span><span data-lang="ar">منطق الدخول</span></h3>
-        <p><span data-lang="en">Multi-condition entry signals based on candle structure and statistical confluence</span><span data-lang="tr">Mum yapısı ve istatistiksel uyuma dayalı çoklu koşullu giriş sinyalleri</span><span data-lang="ar">إشارات دخول متعددة الشروط مبنية على هيكل الشموع والتوافق الإحصائي</span></p>
-      </div>
-      <div class="feat-card anim-up anim-d2">
-        <div class="icon">🎯</div>
-        <h3><span data-lang="en">Exit System</span><span data-lang="tr">Çıkış Sistemi</span><span data-lang="ar">نظام الخروج</span></h3>
-        <p><span data-lang="en">Dynamic take-profit and stop-loss based on market structure</span><span data-lang="tr">Piyasa yapısına dayalı dinamik kâr al ve zarar durdur</span><span data-lang="ar">جني أرباح ووقف خسارة ديناميكي مبني على هيكل السوق</span></p>
-      </div>
-      <div class="feat-card anim-up anim-d3">
-        <div class="icon">⚖️</div>
-        <h3><span data-lang="en">Risk Management</span><span data-lang="tr">Risk Yönetimi</span><span data-lang="ar">إدارة المخاطر</span></h3>
-        <p><span data-lang="en">Position sizing, drawdown control, and session-aware risk filters</span><span data-lang="tr">Pozisyon boyutlandırma, düşüş kontrolü ve seans bazlı risk filtreleri</span><span data-lang="ar">تحجيم المراكز، التحكم بالتراجع، وفلاتر مخاطر حسب الجلسة</span></p>
-      </div>
-      <div class="feat-card anim-up anim-d4">
-        <div class="icon">📊</div>
-        <h3><span data-lang="en">Performance Dashboard</span><span data-lang="tr">Performans Paneli</span><span data-lang="ar">لوحة الأداء</span></h3>
-        <p><span data-lang="en">Win rate, profit factor, Sharpe ratio, and equity curve — all on chart</span><span data-lang="tr">Kazanma oranı, kâr faktörü, Sharpe oranı ve özsermaye eğrisi — hepsi grafikte</span><span data-lang="ar">نسبة الفوز، عامل الربح، نسبة شارب، ومنحنى رأس المال — الكل على الشارت</span></p>
-      </div>
-      <div class="feat-card anim-up anim-d5">
-        <div class="icon">🔬</div>
-        <h3><span data-lang="en">Backtesting Engine</span><span data-lang="tr">Backtest Motoru</span><span data-lang="ar">محرك الاختبار التاريخي</span></h3>
-        <p><span data-lang="en">Full historical backtesting with trade log and statistical analysis</span><span data-lang="tr">Detaylı işlem günlüğü ve istatistiksel analizle tam geçmişe dönük test</span><span data-lang="ar">اختبار تاريخي كامل مع سجل الصفقات والتحليل الإحصائي</span></p>
-      </div>
-      <div class="feat-card anim-up anim-d6">
-        <div class="icon">🌐</div>
-        <h3><span data-lang="en">Multilingual</span><span data-lang="tr">Çok Dilli</span><span data-lang="ar">متعدد اللغات</span></h3>
-        <p><span data-lang="en">Full support for English, Türkçe, and العربية</span><span data-lang="tr">English, Türkçe ve العربية tam desteği</span><span data-lang="ar">دعم كامل للإنجليزية والتركية والعربية</span></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 7 — ROADMAP
-     ══════════════════════════════════════════════════════════ -->
-<section>
-  <div class="container">
-    <h2 class="section-title anim-up" style="text-align:center">
-      <span data-lang="en">Development Roadmap</span>
-      <span data-lang="tr">Geliştirme Yol Haritası</span>
-      <span data-lang="ar">خارطة طريق التطوير</span>
-    </h2>
-    <div class="timeline anim-up anim-d2" style="max-width:560px;margin:20px auto 0">
-      <!-- Phase 1 -->
-      <div class="timeline-item active">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <h4><span data-lang="en">Phase 1 — Research &amp; Architecture</span><span data-lang="tr">Aşama 1 — Araştırma ve Mimari</span><span data-lang="ar">المرحلة 1 — البحث والهيكلة</span></h4>
-          <span class="status"><span data-lang="en">In Progress</span><span data-lang="tr">Devam Ediyor</span><span data-lang="ar">جاري العمل</span></span>
-        </div>
-      </div>
-      <!-- Phase 2 -->
-      <div class="timeline-item">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <h4><span data-lang="en">Phase 2 — Entry &amp; Exit Engine</span><span data-lang="tr">Aşama 2 — Giriş ve Çıkış Motoru</span><span data-lang="ar">المرحلة 2 — محرك الدخول والخروج</span></h4>
-          <span class="status"><span data-lang="en">Upcoming</span><span data-lang="tr">Yakında</span><span data-lang="ar">قريباً</span></span>
-        </div>
-      </div>
-      <!-- Phase 3 -->
-      <div class="timeline-item">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <h4><span data-lang="en">Phase 3 — Risk &amp; Position Management</span><span data-lang="tr">Aşama 3 — Risk ve Pozisyon Yönetimi</span><span data-lang="ar">المرحلة 3 — إدارة المخاطر والمراكز</span></h4>
-          <span class="status"><span data-lang="en">Upcoming</span><span data-lang="tr">Yakında</span><span data-lang="ar">قريباً</span></span>
-        </div>
-      </div>
-      <!-- Phase 4 -->
-      <div class="timeline-item">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <h4><span data-lang="en">Phase 4 — Backtesting &amp; Analytics</span><span data-lang="tr">Aşama 4 — Geriye Dönük Test ve Analitik</span><span data-lang="ar">المرحلة 4 — الاختبار التاريخي والتحليلات</span></h4>
-          <span class="status"><span data-lang="en">Upcoming</span><span data-lang="tr">Yakında</span><span data-lang="ar">قريباً</span></span>
-        </div>
-      </div>
-      <!-- Phase 5 -->
-      <div class="timeline-item">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <h4><span data-lang="en">Phase 5 — Public Release</span><span data-lang="tr">Aşama 5 — Halka Açık Yayın</span><span data-lang="ar">المرحلة 5 — الإطلاق العام</span></h4>
-          <span class="status"><span data-lang="en">Upcoming</span><span data-lang="tr">Yakında</span><span data-lang="ar">قريباً</span></span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 8 — QUIZ
-     ══════════════════════════════════════════════════════════ -->
-<section class="quiz-trigger">
-  <div class="container">
-    <h2 class="section-title anim-up" style="text-align:center">
-      <span data-lang="en">Self-Assessment</span>
-      <span data-lang="tr">Kendini Değerlendir</span>
-      <span data-lang="ar">التقييم الذاتي</span>
-    </h2>
-    <p class="section-sub anim-up anim-d1" style="text-align:center;margin:0 auto 28px">
-      <span data-lang="en">Test your trading knowledge and find out which tier suits you best</span>
-      <span data-lang="tr">Trading bilginizi test edin ve hangi seviyenin size uygun olduğunu öğrenin</span>
-      <span data-lang="ar">اختبر معرفتك بالتداول واكتشف المستوى الأنسب لك</span>
-    </p>
-    <button class="quiz-btn anim-up anim-d2" onclick="openQuiz()">
-      <span data-lang="en">Are You Ready for EP06?</span>
-      <span data-lang="tr">EP06 için Hazır mısın?</span>
-      <span data-lang="ar">هل أنت جاهز لـ EP06؟</span>
-    </button>
-  </div>
-</section>
-
-<!-- QUIZ MODAL OVERLAY -->
-<div class="quiz-overlay" id="quizOverlay">
-  <div class="quiz-wrap">
-    <div class="quiz-header">
-      <span class="quiz-progress-text" id="quizProgressText"></span>
-      <button class="quiz-close" onclick="closeQuiz()">✕ <span data-lang="en">Close</span><span data-lang="tr">Kapat</span><span data-lang="ar">إغلاق</span></button>
-    </div>
-    <div class="quiz-progress"><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizFill"></div></div></div>
-    <div id="quizBody">
-      <p class="quiz-question" id="quizQ"></p>
-      <div class="quiz-options" id="quizOpts"></div>
-      <div class="quiz-explanation" id="quizExp">
-        <span class="exp-label" id="expLabel"></span>
-        <span class="exp-text" id="expText"></span>
-      </div>
-      <button class="quiz-next-btn" id="quizNext" onclick="nextQuestion()">
-        <span data-lang="en">Next Question →</span>
-        <span data-lang="tr">Sonraki Soru →</span>
-        <span data-lang="ar">السؤال التالي ←</span>
-      </button>
-    </div>
-    <div class="quiz-result" id="quizResult">
-      <p class="score" id="quizScore"></p>
-      <p class="tier-text" id="quizTier"></p>
-      <a class="vote-link" id="quizVoteLink" href="#" target="_blank" rel="noopener">
-        <span data-lang="en">Vote in Poll</span>
-        <span data-lang="tr">Ankete Oy Ver</span>
-        <span data-lang="ar">صوّت في الاستطلاع</span>
-      </a>
-    </div>
-  </div>
+  <div class="hero-badge"><span class="dot"></span> By Ata Sabancı · Invite-Only Indicator</div>
 </div>
 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 9 — AUTHOR
-     ══════════════════════════════════════════════════════════ -->
-<section class="author-section">
-  <div class="container">
-    <div class="author-avatar anim-up">AS</div>
-    <p class="author-name anim-up anim-d1">Ata Sabanci</p>
-    <p class="author-handle anim-up anim-d2">@sabanci_ata</p>
-    <div class="anim-up anim-d3">
-      <span class="author-badge">⭐ TradingView Trending #3</span>
-    </div>
-  </div>
-</section>
+<div class="divider"></div>
 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 10 — EPISODE CARDS
-     ══════════════════════════════════════════════════════════ -->
-<section>
-  <div class="container">
-    <h2 class="section-title anim-up" style="text-align:center">
-      <span data-lang="en">Smart Trader Series</span>
-      <span data-lang="tr">Smart Trader Serisi</span>
-      <span data-lang="ar">سلسلة Smart Trader</span>
-    </h2>
-    <div class="ep-grid">
-      <!-- EP01 -->
-      <a href="https://www.tradingview.com/script/f09TPuYj-Smart-Trader-Episode-1-by-Ata-Sabanci-Unified-Matrix/" target="_blank" rel="noopener" class="ep-card anim-up anim-d1">
-        <span class="ep-num">EP01</span>
-        <span class="ep-title"><span data-lang="en">Unified Matrix</span><span data-lang="tr">Birleşik Matris</span><span data-lang="ar">المصفوفة الموحدة</span></span>
-        <span class="ep-arrow">→</span>
-      </a>
-      <!-- EP02 -->
-      <a href="https://www.tradingview.com/script/VUM6pVY8-Smart-Trader-Episode-02-by-Ata-Sabanci-Battle-of-Candles/" target="_blank" rel="noopener" class="ep-card anim-up anim-d2">
-        <span class="ep-num">EP02</span>
-        <span class="ep-title"><span data-lang="en">Battle of Candles</span><span data-lang="tr">Mumların Savaşı</span><span data-lang="ar">معركة الشموع</span></span>
-        <span class="ep-arrow">→</span>
-      </a>
-      <!-- EP03 -->
-      <a href="https://www.tradingview.com/script/BZgubzrI-Smart-Trader-Episode-03-by-Ata-Sabanci-Candles-and-Tradelines/" target="_blank" rel="noopener" class="ep-card anim-up anim-d3">
-        <span class="ep-num">EP03</span>
-        <span class="ep-title"><span data-lang="en">Candles and Tradelines</span><span data-lang="tr">Mumlar ve Trend Çizgileri</span><span data-lang="ar">الشموع وخطوط الاتجاه</span></span>
-        <span class="ep-arrow">→</span>
-      </a>
-      <!-- EP04 -->
-      <a href="https://www.tradingview.com/script/r30Orrp3-Smart-Trader-Episode-04-by-Ata-Sabanci-Candles-and-Z-Scores/" target="_blank" rel="noopener" class="ep-card anim-up anim-d4">
-        <span class="ep-num">EP04</span>
-        <span class="ep-title"><span data-lang="en">Candles and Z-Scores</span><span data-lang="tr">Mumlar ve Z-Skorları</span><span data-lang="ar">الشموع ودرجات Z</span></span>
-        <span class="ep-arrow">→</span>
-      </a>
-      <!-- EP05 -->
-      <a href="https://www.tradingview.com/script/xZFb6Isb-Smart-Trader-Concentric-Candles-Aristotelian-Cycloids/" target="_blank" rel="noopener" class="ep-card anim-up anim-d5">
-        <span class="ep-num">EP05</span>
-        <span class="ep-title"><span data-lang="en">Concentric Candles</span><span data-lang="tr">Eşmerkezli Mumlar</span><span data-lang="ar">الشموع المتحدة المركز</span></span>
-        <span class="ep-arrow">→</span>
-      </a>
-      <!-- EP06 — HIGHLIGHT -->
-      <div class="ep-card highlight anim-up anim-d6">
-        <span class="ep-num">EP06</span>
-        <span class="ep-title"><span data-lang="en">Playing with Candles</span><span data-lang="tr">Mumlarla Oynamak</span><span data-lang="ar">اللعب بالشموع</span></span>
-        <span class="ep-tag"><span data-lang="en">Coming Soon</span><span data-lang="tr">Yakında</span><span data-lang="ar">قريباً</span></span>
+<!-- ═══ CHAPTER: QUICK START ═══ -->
+<section class="section" id="quickstart" data-search="quick start setup install add chart tier plan subscription">
+  <div class="section-label">Chapter 0</div>
+  <h2 class="section-title">Quick Start</h2>
+  <p class="section-subtitle">Get the indicator running on your chart in under 2 minutes.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-content">
+        <h4>Get Access</h4>
+        <p>This is an <strong>invite-only</strong> indicator. Contact Ata Sabancı through <a href="https://www.tradingview.com/u/ata_sabanci/" target="_blank" rel="noopener" style="color:var(--cyan)">his TradingView profile</a> to request access.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-content">
+        <h4>Add to Your Chart</h4>
+        <p>Once you have access, search for <strong>"Smart Trader, SNIF-OFF 5.1, Trade Finder"</strong> in TradingView's indicator search, or open the <a href="https://www.tradingview.com/script/EDyXsADY-Smart-Trader-SNIF-OFF-5-1-Trade-Finder-By-Ata-Sabanci/" target="_blank" rel="noopener" style="color:var(--cyan)">indicator page</a> and click "Add to Chart".</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-content">
+        <h4>Select Your TradingView Plan</h4>
+        <p>In the indicator settings, choose the <strong>Subscription Plan</strong> that matches your TradingView account. This unlocks the features available for your plan level.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-content">
+        <h4>Choose Your Language</h4>
+        <p>The dashboard supports <strong>English</strong>, <strong>Türkçe</strong>, and <strong>العربية</strong>. Select your preference in the Dashboard settings group.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-content">
+        <h4>Read the Dashboard</h4>
+        <p>Read from <strong>top to bottom</strong>: Trend direction first, then move quality (efficiency), then volume analysis. Each row builds on the one above it.</p>
       </div>
     </div>
   </div>
-</section>
 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 11 — CALL TO ACTION
-     ══════════════════════════════════════════════════════════ -->
-<section class="cta-section">
-  <div class="container">
-    <h2 class="section-title anim-up">
-      <span data-lang="en">Follow the Build</span>
-      <span data-lang="tr">Süreci Takip Et</span>
-      <span data-lang="ar">تابع البناء</span>
-    </h2>
-    <div class="cta-buttons anim-up anim-d2">
-      <a href="https://www.tradingview.com/u/ata_sabanci/" target="_blank" rel="noopener" class="cta-primary">
-        <span data-lang="en">TradingView Profile</span>
-        <span data-lang="tr">TradingView Profili</span>
-        <span data-lang="ar">ملف TradingView</span>
-      </a>
-      <a href="https://x.com/sabanci_ata" target="_blank" rel="noopener" class="cta-secondary">
-        <span data-lang="en">Follow @sabanci_ata</span>
-        <span data-lang="tr">@sabanci_ata Takip Et</span>
-        <span data-lang="ar">تابع @sabanci_ata</span>
-      </a>
+  <h3 style="font-size:17px;font-weight:700;margin:32px 0 16px">Subscription Tiers</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon" style="background:var(--green-dim)">🆓</div>
+      <h3>Basic (Free)</h3>
+      <p>Trend Engine, Candle Efficiency, Geometry-based Volume, Dashboard, Grouping Boxes, Leader Candles, Trend Lines, all Alerts.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:var(--gold-dim)">⭐</div>
+      <h3>Essential & Plus</h3>
+      <p>Everything in Basic <strong>plus</strong> Intrabar Volume method — higher precision volume decomposition using lower-timeframe data.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:var(--cyan-dim)">💎</div>
+      <h3>Premium & Ultimate</h3>
+      <p>Everything in Essential <strong>plus</strong> Native Footprint — real tick-level volume-at-price data for exact buy/sell at each price row.</p>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 12 — FOOTER
-     ══════════════════════════════════════════════════════════ -->
-<footer>
-  <div class="container">
-    <p>Smart Trader Series © 2026 · Built by <a href="https://www.tradingview.com/u/ata_sabanci/" target="_blank" rel="noopener">Ata Sabanci</a> · Pine Script v6</p>
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: DASHBOARD ═══ -->
+<section class="section" id="dashboard" data-search="dashboard panel color green red gold cyan grey position font mobile desktop language">
+  <div class="section-label">Chapter 1</div>
+  <h2 class="section-title">The Dashboard</h2>
+  <p class="section-subtitle">Your control panel — every piece of market intelligence in one place.</p>
+
+  <p>The dashboard is a multi-row panel that appears on your chart. It combines all the indicator's analysis into a single view you can read top-to-bottom. Think of it as your market situation report — updated on every closed candle.</p>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Color Coding System</h3>
+  <p>Colors in the dashboard are <strong>not random</strong>. Every color has a consistent meaning across the entire indicator:</p>
+
+  <div class="color-legend">
+    <div class="color-item"><div class="color-dot" style="background:#06d6a0"></div><span><strong style="color:var(--green)">Green</strong> — Bullish / Positive / Supportive</span></div>
+    <div class="color-item"><div class="color-dot" style="background:#ef476f"></div><span><strong style="color:var(--red)">Red</strong> — Bearish / Warning / Opposing</span></div>
+    <div class="color-item"><div class="color-dot" style="background:#ffd166"></div><span><strong style="color:var(--gold)">Gold</strong> — Caution / Mixed / Transitioning</span></div>
+    <div class="color-item"><div class="color-dot" style="background:#00d4ff"></div><span><strong style="color:var(--cyan)">Cyan</strong> — Extreme / Shock / Exceptional</span></div>
+    <div class="color-item"><div class="color-dot" style="background:#a78bfa"></div><span><strong style="color:var(--purple)">Purple</strong> — Reversal / Cascade confirmed</span></div>
+    <div class="color-item"><div class="color-dot" style="background:#555555"></div><span><strong style="color:var(--text-muted)">Grey</strong> — No data / Insufficient / Neutral</span></div>
   </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Desktop vs Mobile</h3>
+  <p>The <strong>Desktop Dashboard</strong> shows the full multi-row panel with all active modules. The <strong>Mobile Dashboard</strong> is a slim 5-row version showing only the most critical data — trend direction, move quality, and volume pressure. Toggle mobile mode in settings when trading on a phone.</p>
+
+  <div class="callout callout-tip"><strong>Tip:</strong> Read the dashboard from top to bottom. Trend direction tells you WHERE the market is going. Efficiency tells you HOW WELL it's going there. Volume tells you WHO is pushing it.</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: TREND ENGINE ═══ -->
+<section class="section" id="trend" data-search="trend engine direction alignment reversal cascade divergence macro bias uptrend downtrend conviction signal bullish bearish narrative">
+  <div class="section-label">Chapter 2</div>
+  <h2 class="section-title">Trend Engine</h2>
+  <p class="section-subtitle">Multi-scale direction analysis — know the trend before the crowd does.</p>
+
+  <p>The Trend Engine analyzes price direction across <strong>6 different time horizons simultaneously</strong> — from 3 bars (fastest) to 49 bars (slowest). It then combines them into a single, actionable signal. Think of it as 6 different analysts watching the same chart at different zoom levels, and the engine reports whether they agree or disagree.</p>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Alignment Score</h3>
+  <p>Each of the 6 scales votes: <strong>+1</strong> (bullish), <strong>−1</strong> (bearish), or <strong>0</strong> (flat). Add them up and you get the Alignment Score, which ranges from <strong>−6</strong> (every scale bearish) to <strong>+6</strong> (every scale bullish).</p>
+  <div class="callout callout-info"><strong>Example:</strong> If 5 out of 6 scales say "up" and 1 says "down", the alignment is +4. That's a solid uptrend with near-total agreement.</div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">The 11 Trend States</h3>
+  <p>The engine resolves into one of 11 states, ordered by priority (highest-priority signals override lower ones):</p>
+
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-purple">⚡ Bullish Reversal Confirmed ▲</span></div>
+    <div class="signal-desc">The short-term AND mid-term scales have both turned bullish while the long-term is still bearish. Two independent layers confirm the turn — this is the strongest reversal signal.</div>
+    <div class="signal-example"><strong>Example:</strong> Price has been falling for days. Now the 3, 7, 13, and 19-bar scales all point up — only the 29 and 49-bar still point down. The reversal is confirmed from the inside out.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-purple">⚡ Bearish Reversal Confirmed ▼</span></div>
+    <div class="signal-desc">Mirror of above — short and mid-term turned bearish while the broad structure is still bullish. Two layers confirm the turn downward.</div>
+    <div class="signal-example"><strong>Example:</strong> A strong uptrend is active, but now 4 of 6 scales flipped bearish. The trend is cracking from the inside.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-gold">▲ Bullish Reversal Forming</span></div>
+    <div class="signal-desc">Only the fastest scales (3 and 7-bar) have turned bullish while the slowest (29 and 49-bar) still point down. This is an <strong>early warning</strong> — the reversal is building but not yet confirmed by the mid-term.</div>
+    <div class="signal-example"><strong>Example:</strong> After a downtrend, the very short-term momentum turns up, but the bigger picture hasn't caught up yet. Watch for the mid-term to follow.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-gold">▼ Bearish Reversal Forming</span></div>
+    <div class="signal-desc">Fastest scales turned bearish while the slowest still point up. Early bearish warning.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-green">▲▲ Strong Uptrend</span></div>
+    <div class="signal-desc">5 or 6 out of 6 scales agree on bullish direction (alignment ≥ +5). Near-total consensus — the trend is established and clear.</div>
+    <div class="signal-example"><strong>Example:</strong> Every time horizon from 3 bars to 49 bars says "up". This is as clear as it gets.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-red">▼▼ Strong Downtrend</span></div>
+    <div class="signal-desc">5 or 6 out of 6 scales agree on bearish direction (alignment ≤ −5). Near-total bearish consensus.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-green">▲ Hidden Bullish Bias</span></div>
+    <div class="signal-desc">Short-term is messy and unclear, but the two largest scales (29 and 49-bar) both point up. There's a structural bullish lean that the short-term noise is hiding.</div>
+    <div class="signal-example"><strong>Example:</strong> The market looks choppy on small timeframes, but zoom out — the big picture is quietly bullish. Short-term noise masks the real direction.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-red">▼ Hidden Bearish Bias</span></div>
+    <div class="signal-desc">Short-term is noisy, but the structural scales both point down. The underlying direction is bearish despite surface confusion.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-green">▲ Uptrend Active</span></div>
+    <div class="signal-desc">3 or 4 scales agree on bullish direction (alignment +3 to +4). A majority says "up" — the trend is active but not at full consensus yet.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-red">▼ Downtrend Active</span></div>
+    <div class="signal-desc">3 or 4 scales agree on bearish direction (alignment −3 to −4). Majority bearish.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-grey">◆ No Clear Trend</span></div>
+    <div class="signal-desc">Fewer than 3 scales agree on any direction. The market is confused — different time horizons contradict each other. No reliable directional edge exists right now.</div>
+    <div class="signal-example"><strong>Example:</strong> The 3-bar says up, 7-bar says down, 13-bar says up, 29-bar says down. Total disagreement — stay cautious or wait.</div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Conviction</h3>
+  <p>Direction alone isn't enough — you need to know <strong>how strong</strong> the moves behind it are. Conviction measures the power of the moves across all scales, not just their direction.</p>
+  <div style="display:grid;gap:8px;margin:16px 0">
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-green">HIGH</span></div><div class="signal-desc">Powerful moves across multiple time horizons. The direction has strong muscle behind it. Take the signal seriously.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-gold">MODERATE</span></div><div class="signal-desc">Normal move strength. The direction is there but the energy is average.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-grey">LOW</span></div><div class="signal-desc">Weak momentum despite a possible directional signal. The moves are timid — wait for confirmation before committing.</div></div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Trend Narrative</h3>
+  <p>Below the signal, the dashboard shows a 3-line human-readable summary:</p>
+  <div style="display:grid;gap:6px;margin:12px 0">
+    <p><strong>Line 1 — What:</strong> The current trend state in one sentence (e.g., "Strong uptrend established.")</p>
+    <p><strong>Line 2 — Why:</strong> The structural detail behind it (e.g., "Near-total agreement across all time horizons.")</p>
+    <p><strong>Line 3 — How strong:</strong> Conviction context (e.g., "Moves are powerful and decisive — high confidence.")</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: EFFICIENCY ═══ -->
+<section class="section" id="efficiency" data-search="efficiency candle move quality choppy normal efficient shock regime rank momentum accelerating sharpening steady fading coupling surge confirmed stalling counter pressure noise">
+  <div class="section-label">Chapter 3</div>
+  <h2 class="section-title">Candle Efficiency</h2>
+  <p class="section-subtitle">Move Quality — is the market moving with purpose or spinning its wheels?</p>
+
+  <p>Efficiency measures how much of a candle's total energy was converted into a <strong>clear directional move</strong>. A candle can be very active (large range) but accomplish nothing directional (close near open, huge wicks). Efficiency captures this distinction.</p>
+
+  <div class="callout callout-info"><strong>Simple analogy:</strong> Imagine a runner. Running 100 meters in a straight line = HIGH efficiency. Running 100 meters but zigzagging and ending up only 10 meters from the start = LOW efficiency. Same energy spent, very different result.</div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">The Efficiency Percentage</h3>
+  <p>Shown as something like <strong>"▲ 73.2%"</strong>. The arrow (▲/▼) shows the direction of the composite move, and the percentage shows how much of the candle group's total motion became directional displacement.</p>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Regime Labels — What Quality Looks Like</h3>
+
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-cyan">Shock!</span> <span style="font-size:13px;color:var(--text-muted)">≥ 100%</span></div>
+    <div class="signal-desc">An extraordinary event. The candle moved <strong>more</strong> directionally than its total range suggested was possible. Extremely rare — think flash crash, surprise news, massive breakout.</div>
+    <div class="signal-example"><strong>Example:</strong> A central bank announces an emergency rate cut. The candle explodes in one direction with almost no wick. This is a shock event.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-green">Efficient</span> <span style="font-size:13px;color:var(--text-muted)">50% — 100%</span></div>
+    <div class="signal-desc">Clean, purposeful move. More than half the candle's energy went into directional displacement. This is what a <strong>healthy trending market</strong> looks like.</div>
+    <div class="signal-example"><strong>Example:</strong> A candle with a solid body and small wicks. It opened, moved decisively, and closed near its extreme. Clean trend behavior.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-gold">Normal</span> <span style="font-size:13px;color:var(--text-muted)">20% — 50%</span></div>
+    <div class="signal-desc">Average market behavior. Some direction, some noise. Not remarkable in either direction. This is the default state most of the time.</div>
+    <div class="signal-example"><strong>Example:</strong> A regular candle on a regular day. Some body, some wicks. The market moved a bit but nothing dramatic.</div>
+  </div>
+  <div class="signal-card">
+    <div class="signal-header"><span class="tag tag-red">Choppy</span> <span style="font-size:13px;color:var(--text-muted)">&lt; 20%</span></div>
+    <div class="signal-desc"><strong>No useful directional movement.</strong> The candle had range (it moved up and down) but accomplished almost nothing — the close is very near the open. Like someone running in place.</div>
+    <div class="signal-example"><strong>Example:</strong> A doji candle with long wicks on both sides. The market was active but buyers and sellers cancelled each other out. No direction. Don't expect continuation from this.</div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Adaptive Rank (Percentile)</h3>
+  <p>The raw percentage alone doesn't tell you if a move is unusual. An 80% efficiency might be normal for one instrument but extreme for another. The <strong>Adaptive Rank</strong> solves this by comparing the current efficiency against the last 100 bars automatically:</p>
+  <div style="display:grid;gap:8px;margin:12px 0">
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-cyan">Extreme</span> <span style="font-size:13px;color:var(--text-muted)">Top 5% of recent history</span></div><div class="signal-desc">This move is stronger than 95% of recent moves. Something unusual is happening.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-green">Strong</span> <span style="font-size:13px;color:var(--text-muted)">Top 25%</span></div><div class="signal-desc">Above average — a meaningful move by recent standards.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-gold">Normal</span> <span style="font-size:13px;color:var(--text-muted)">Middle 50%</span></div><div class="signal-desc">Average for this instrument. Nothing remarkable.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-grey">Weak</span> <span style="font-size:13px;color:var(--text-muted)">Bottom 25%</span></div><div class="signal-desc">Weaker than most recent moves. The market is sluggish.</div></div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Efficiency Momentum — Where Quality is Heading</h3>
+  <p>Momentum tells you the <strong>trajectory</strong> of move quality — is it getting better or worse?</p>
+  <div style="display:grid;gap:8px;margin:12px 0">
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-cyan">Accelerating</span></div><div class="signal-desc">Quality is surging. Recent moves are much stronger than the baseline. The trend is <strong>gaining power</strong> — strong continuation expected.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-green">Sharpening</span></div><div class="signal-desc">Quality is gradually improving. A healthy sign — the market is becoming more directional over time.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-gold">Steady</span></div><div class="signal-desc">No significant change in quality. Stable — no stress, but no new energy either.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-red">Fading</span></div><div class="signal-desc">Quality is declining. Moves are getting weaker. <strong>Watch for exhaustion</strong> — the trend may be running out of fuel.</div></div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Trend Coupling — Efficiency Meets Direction</h3>
+  <p>The real power comes from combining efficiency with the active trend. A highly efficient bearish candle during a bullish trend is a <strong>warning</strong>, not a green light. The indicator produces 19 coupled states:</p>
+
+  <h4 style="font-size:14px;font-weight:600;margin:20px 0 10px;color:var(--green)">When efficiency SUPPORTS the trend (Aligned):</h4>
+  <div style="display:grid;gap:6px;margin-bottom:16px">
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-cyan">⚡ BULL/BEAR SURGE</span></div><div class="signal-desc">Extreme efficiency backing the trend. Explosive, high-conviction move.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-green">BULL/BEAR CONFIRMED</span></div><div class="signal-desc">Strong efficiency supporting the trend. Solid, reliable continuation.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-gold">Bull/Bear Active</span></div><div class="signal-desc">Normal efficiency in the trend direction. Standard trend behavior.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-grey">Bull/Bear Stalling</span></div><div class="signal-desc">Weak efficiency despite matching direction. The trend is losing steam.</div></div>
+  </div>
+
+  <h4 style="font-size:14px;font-weight:600;margin:20px 0 10px;color:var(--red)">When efficiency FIGHTS the trend (Opposed):</h4>
+  <div style="display:grid;gap:6px;margin-bottom:16px">
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-red">⚠ STRONG COUNTER</span></div><div class="signal-desc">Extreme efficiency against the trend. Serious danger — this move threatens the trend.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-red">Pressure</span></div><div class="signal-desc">Strong push against the trend. A warning shot.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-gold">Mild Resistance/Support</span></div><div class="signal-desc">Moderate counter-move. Probably a normal pullback within the trend.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-grey">Noise</span></div><div class="signal-desc">Negligible move against the trend. Ignore it.</div></div>
+  </div>
+
+  <h4 style="font-size:14px;font-weight:600;margin:20px 0 10px;color:var(--text-muted)">When there is NO active trend (Neutral):</h4>
+  <div style="display:grid;gap:6px">
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-cyan">Extreme Move</span> <span class="tag tag-green">Strong Move</span> <span class="tag tag-gold">Normal</span> <span class="tag tag-grey">Indecisive</span></div><div class="signal-desc">Without a trend to couple against, the state simply reflects the raw quality level.</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: VOLUME ═══ -->
+<section class="section" id="volume" data-search="volume buy sell delta total geometry intrabar decomposition scenario confirmation counter breakout dead market absorption distribution capitulation exhaustion divergence accumulation">
+  <div class="section-label">Chapter 4</div>
+  <h2 class="section-title">Volume Intelligence</h2>
+  <p class="section-subtitle">Who's buying, who's selling, and how much pressure is behind it.</p>
+
+  <p>Volume tells you the <strong>intensity</strong> behind price moves. A price increase on heavy volume is more meaningful than one on thin volume. This module decomposes total volume into buying and selling components, then ranks and classifies the result.</p>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Volume Decomposition Methods</h3>
+  <div class="card-grid" style="margin-bottom:24px">
+    <div class="card">
+      <div class="card-icon" style="background:var(--green-dim)">📐</div>
+      <h3>Geometry Method</h3>
+      <p>Available on <strong>all plans</strong>. Uses the candle's shape to estimate the buy/sell split. If the close is near the high, more volume is attributed to buying. If near the low, more to selling. Simple and effective.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:var(--cyan-dim)">🔍</div>
+      <h3>Intrabar Method</h3>
+      <p>Requires <strong>Essential+</strong> plan. Uses real lower-timeframe data to classify volume more precisely. Set your preferred lower timeframe (1 minute recommended) in settings.</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Key Volume Metrics</h3>
+  <div style="display:grid;gap:8px;margin-bottom:24px">
+    <div class="setting-item"><h4>Total Volume</h4><p>The full volume of the candle — all buying and selling combined.</p></div>
+    <div class="setting-item"><h4>Buy Volume</h4><p>The estimated portion of volume attributed to buying pressure.</p></div>
+    <div class="setting-item"><h4>Sell Volume</h4><p>The estimated portion of volume attributed to selling pressure.</p></div>
+    <div class="setting-item"><h4>Delta <span class="tag tag-green" style="font-size:10px">Buy − Sell</span></h4><p>The difference between buy and sell volume. <strong>Positive delta</strong> = buyers dominated that candle. <strong>Negative delta</strong> = sellers dominated. This is the single most important volume number — it tells you who won.</p></div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Volume Zones</h3>
+  <p>How the current volume ranks against recent history, automatically adjusted per instrument:</p>
+  <div style="display:grid;gap:8px;margin:12px 0 24px">
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-cyan">Explosive Volume</span></div><div class="signal-desc">Top 5% of recent history. Something significant is happening — a breakout, news event, or major shift. Pay attention.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-green">Elevated Volume</span></div><div class="signal-desc">Above average. Real market interest. Moves backed by this volume tend to be more reliable.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-gold">Moderate Volume</span></div><div class="signal-desc">Normal market activity. Nothing unusual.</div></div>
+    <div class="signal-card"><div class="signal-header"><span class="tag tag-grey">Very Low Volume</span></div><div class="signal-desc">The market is quiet. Moves on low volume are less reliable — they can reverse easily.</div></div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">All 16 Volume Scenarios</h3>
+  <p>The indicator classifies the current volume situation into one of 16 scenarios. Each tells a different story about what's happening behind the price:</p>
+
+  <div class="scenario-grid">
+    <div class="scenario-item"><div class="scenario-id">⚡</div><div class="scenario-body"><h4>S1 — Full Buy/Sell Confirmation</h4><p>Extreme volume fully confirms the active trend. The highest-conviction volume signal.</p><div class="scenario-example">Oil is trending up. Buying volume just hit the highest level in weeks — full confirmation that real money is behind this move.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">✓</div><div class="scenario-body"><h4>S2 — Healthy Buy/Sell Support</h4><p>Solid volume backs the trend with above-average participation. No stress signals.</p><div class="scenario-example">A steady uptrend with consistent buying volume above average. This is what a healthy trend looks like.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">◆</div><div class="scenario-body"><h4>S3 — Weak Buy/Sell Support</h4><p>Direction matches the trend but volume is thin. Not enough conviction to inspire confidence.</p><div class="scenario-example">Price is rising, but volume is below average. The move is correct but poorly supported — it may stall without fresh participation.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">⚠</div><div class="scenario-body"><h4>S4 — Major Counter</h4><p>Extreme volume pushing <strong>against</strong> the active trend. This is not noise — something serious is happening.</p><div class="scenario-example">The market has been trending up, but suddenly a candle with extreme selling volume appears. The opposition is powerful — the trend is under threat.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">⚠</div><div class="scenario-body"><h4>S5 — Pressure Growing</h4><p>Significant volume building against the trend. Not extreme yet, but a clear warning.</p><div class="scenario-example">Each recent candle shows increasing sell volume during an uptrend. The bears are gathering strength.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">◇</div><div class="scenario-body"><h4>S6 — Normal Correction</h4><p>Minor counter-move with weak volume. The trend should absorb this easily.</p><div class="scenario-example">A small red candle in an uptrend with below-average selling. Just a normal pullback — the trend remains healthy.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">💥</div><div class="scenario-body"><h4>S7 — Breakout Candidate</h4><p>Extreme one-sided volume without an established trend. Something is about to move.</p><div class="scenario-example">The market has been flat, but suddenly massive buying volume appears. No trend existed before — this volume surge could be the start of one.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">●</div><div class="scenario-body"><h4>S8 — Dead Market</h4><p>Minimal volume from both sides. Nobody is participating. Wait for activity to return.</p><div class="scenario-example">Holiday trading or a low-liquidity session. Volume is near zero. Any price movement here is unreliable.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">🧲</div><div class="scenario-body"><h4>S9 — Fair Value Magnet</h4><p>Price has moved away from where most volume is concentrated across multiple scales. That volume center acts like a magnet — price tends to return to it.</p><div class="scenario-example">The volume center across multiple grouping periods is at $85.50, but price is at $87.00. If enough scales agree, that $85.50 level may pull price back.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">🛡</div><div class="scenario-body"><h4>S10 — Demand Absorption</h4><p>Heavy buying detected near the price lows. Buyers are defending a floor — potential accumulation zone.</p><div class="scenario-example">The heaviest buying volume is concentrated at the bottom of the price range. Buyers are stepping in every time price drops to this level.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">📤</div><div class="scenario-body"><h4>S11 — Supply Distribution</h4><p>Heavy selling detected near the price highs. Sellers are capping the ceiling — potential distribution zone.</p><div class="scenario-example">Every time price pushes to the top of the range, heavy selling appears. Someone is distributing (selling) at these levels.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">💢</div><div class="scenario-body"><h4>S12 — Selling Capitulation</h4><p>Panic selling at extreme volume near the lows. This often marks the <strong>final flush</strong> before a bottom.</p><div class="scenario-example">After a prolonged decline, volume explodes to the downside with panic-level selling. This is typically where the last fearful sellers give up — a potential reversal zone.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">💢</div><div class="scenario-body"><h4>S13 — Buying Exhaustion</h4><p>Exhaustion buying at extreme volume near the highs. This often marks the <strong>final push</strong> before a top.</p><div class="scenario-example">After a long rally, buying volume spikes to extreme levels at the highs. The last euphoric buyers are rushing in — a potential blow-off top.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">⚠</div><div class="scenario-body"><h4>S14 — Volume Divergence</h4><p>The trend continues but volume participation is declining. The foundation is weakening even though the surface looks fine.</p><div class="scenario-example">Price keeps making new highs, but each new high comes with less volume. Fewer participants are driving the move — a warning that the trend is thinning out.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">🔍</div><div class="scenario-body"><h4>S15 — Quiet Accumulation</h4><p>Small but persistent buying near the lows with minimal attention. Someone is quietly building a position.</p><div class="scenario-example">Volume is low and the market looks boring, but there's steady buying near the bottom of the range. Smart money may be positioning before a move.</div></div></div>
+
+    <div class="scenario-item"><div class="scenario-id">🔍</div><div class="scenario-body"><h4>S16 — Quiet Distribution</h4><p>Small but persistent selling near the highs with minimal attention. Someone is quietly exiting.</p><div class="scenario-example">The market is calm at the highs, but there's a steady trickle of selling. Insiders may be quietly offloading positions.</div></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: FOOTPRINT ═══ -->
+<section class="section" id="footprint" data-search="footprint poc point of control volume at price max buy sell min value area native geometry grouping scale">
+  <div class="section-label">Chapter 5</div>
+  <h2 class="section-title">Volume Footprint</h2>
+  <p class="section-subtitle">Not just how much volume — but WHERE it happened at each price level.</p>
+
+  <p>Regular volume tells you the total number of shares or contracts traded in a candle. The <strong>Volume Footprint</strong> goes deeper: it shows you the volume <strong>at each price level</strong> within a group of candles. This reveals where the real battles between buyers and sellers happened.</p>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Key Concepts</h3>
+
+  <div class="accordion">
+    <button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+      <span class="acc-icon">🎯</span> Point of Control (POC) <span class="acc-arrow">▼</span>
+    </button>
+    <div class="accordion-body"><div class="accordion-content">
+      <p>The <strong>Point of Control</strong> is the single price level where the <strong>most total volume</strong> (buying + selling combined) traded within a grouping period. Think of it as the "fair value" — the price that the most participants agreed on.</p>
+      <p><strong>Example:</strong> In a 13-candle group, imagine all the volume distributed across every price level. If $142.50 had the most volume, that's the POC. It tells you: "This is where the market found the most agreement."</p>
+      <p><strong>Why it matters:</strong> POC levels act as <strong>magnets</strong>. When price moves away from a POC, it often returns to it. The more grouping scales that agree on a similar POC price, the stronger that magnet effect.</p>
+    </div></div>
+  </div>
+
+  <div class="accordion">
+    <button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+      <span class="acc-icon">📊</span> Max Buy / Max Sell Levels <span class="acc-arrow">▼</span>
+    </button>
+    <div class="accordion-body"><div class="accordion-content">
+      <p><strong>Max Buy Price:</strong> The price level where the heaviest buying volume was concentrated. This is where buyers were most aggressive.</p>
+      <p><strong>Max Sell Price:</strong> The price level where the heaviest selling volume was concentrated. This is where sellers were most aggressive.</p>
+      <p><strong>Why it matters:</strong> If Max Buy is near the lows of the range, buyers are defending a floor (potential support). If Max Sell is near the highs, sellers are capping price (potential resistance).</p>
+    </div></div>
+  </div>
+
+  <div class="accordion">
+    <button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+      <span class="acc-icon">📉</span> Min Buy / Min Sell Levels <span class="acc-arrow">▼</span>
+    </button>
+    <div class="accordion-body"><div class="accordion-content">
+      <p>The price levels with the <strong>least</strong> buying or selling volume. These are weak zones — price passed through them quickly without much participation.</p>
+      <p><strong>Why it matters:</strong> Weak volume zones offer less resistance. If price revisits these levels, it may pass through easily — they're not defended.</p>
+    </div></div>
+  </div>
+
+  <div class="accordion">
+    <button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false">
+      <span class="acc-icon">🔗</span> POC Consensus (X of 6 Scales Agree) <span class="acc-arrow">▼</span>
+    </button>
+    <div class="accordion-body"><div class="accordion-content">
+      <p>The indicator computes a POC for each of the 6 grouping scales (3, 7, 13, 19, 29, 49 bars). When multiple scales have their POC near the same price, that creates <strong>consensus</strong>.</p>
+      <p><strong>"4 of 6 Scales Agree"</strong> means 4 different time horizons all found their highest-volume price near the same level. This is a very strong signal that this price is important.</p>
+      <p><strong>Example:</strong> The 7-bar POC is at $85.40, the 13-bar at $85.55, the 19-bar at $85.30, and the 29-bar at $85.45. Four scales cluster around $85.40 — that's a powerful volume center.</p>
+    </div></div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Footprint Methods</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon" style="background:var(--green-dim)">📐</div>
+      <h3>Geometry (All Plans)</h3>
+      <p>Estimates volume distribution across price levels using the candle's shape. Works everywhere, no special plan needed.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:var(--cyan-dim)">🔬</div>
+      <h3>Native (Premium+)</h3>
+      <p>Uses real tick-level data from TradingView for exact buy/sell volume at each price row. Maximum precision. Requires Premium or Ultimate plan.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: GROUPING ═══ -->
+<section class="section" id="grouping" data-search="grouping candle leader box trend lines scale 3 7 13 19 29 49 structure">
+  <div class="section-label">Chapter 6</div>
+  <h2 class="section-title">Candle Grouping & Leader Candles</h2>
+  <p class="section-subtitle">See the market's structure at multiple zoom levels simultaneously.</p>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">What Are Grouping Boxes?</h3>
+  <p>The indicator draws transparent boxes showing the <strong>price range</strong> (highest high to lowest low) of the last 3, 7, 13, 19, 29, and 49 candles. These boxes nest inside each other like Russian dolls — the 3-bar box is the smallest and innermost, the 49-bar box is the largest and outermost.</p>
+  <div class="callout callout-info"><strong>Why this matters:</strong> Each box shows a different time horizon. The 3-bar box is very recent action. The 49-bar box is the broader structural range. When price approaches the edge of a larger box, it's reaching a significant structural boundary.</div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">The 6 Scales</h3>
+  <div class="card-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card" style="text-align:center"><h3 style="font-size:24px;color:var(--cyan)">3</h3><p>Micro — immediate action</p></div>
+    <div class="card" style="text-align:center"><h3 style="font-size:24px;color:var(--cyan)">7</h3><p>Short-term swing</p></div>
+    <div class="card" style="text-align:center"><h3 style="font-size:24px;color:var(--cyan)">13</h3><p>Mid-short bridge</p></div>
+    <div class="card" style="text-align:center"><h3 style="font-size:24px;color:var(--cyan)">19</h3><p>Mid-term structure</p></div>
+    <div class="card" style="text-align:center"><h3 style="font-size:24px;color:var(--cyan)">29</h3><p>Long-term trend</p></div>
+    <div class="card" style="text-align:center"><h3 style="font-size:24px;color:var(--cyan)">49</h3><p>Macro structure</p></div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Leader Candles</h3>
+  <p>A <strong>Leader Candle</strong> merges all candles in a grouping period into a single composite candle — one OHLC candle that summarizes the entire group. Instead of seeing 7 noisy candles, you see one clear leader that shows the group's open, high, low, and close.</p>
+  <p>When leader candles are enabled, regular chart candles are hidden, giving you an uncluttered structural view of the market.</p>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Leader Trend Lines</h3>
+  <p>Trend lines connecting the <strong>highs</strong> and <strong>lows</strong> of Leader 6 (49-bar group) to Leader 3 (13-bar group), projected forward into the future. These lines show the structural slope of the market — where the market is headed based on the relationship between the broad structure and the mid-term structure.</p>
+  <p>Lines lock after drawing and refresh on a configurable cycle (default: every 7 bars). Between refreshes, lines stay frozen as reference points.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: ALERTS ═══ -->
+<section class="section" id="alerts" data-search="alert notification trigger frequency once per bar close live spike trend conviction efficiency momentum volume scenario">
+  <div class="section-label">Chapter 7</div>
+  <h2 class="section-title">All Alerts</h2>
+  <p class="section-subtitle">54 configurable alerts across 5 categories. Every market state change, delivered to you.</p>
+
+  <div class="callout callout-warn"><strong>Alert frequency:</strong> Set all alerts to <strong>"Once Per Bar Close"</strong> — except L1 (Live Volume Spike) which should be set to <strong>"Once Per Bar"</strong> since it monitors the open bar.</div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Trend Engine Alerts (T01–T11)</h3>
+  <p>Fire when the trend state <strong>changes</strong> — not on every bar, only on transitions.</p>
+  <table class="alert-table">
+    <thead><tr><th>Code</th><th>Alert Name</th><th>What It Means</th></tr></thead>
+    <tbody>
+      <tr><td><code>T01</code></td><td>⚡ Bullish Reversal Confirmed</td><td>Two independent layers confirmed a bullish turn against the broader bearish structure. Highest-priority bullish signal.</td></tr>
+      <tr><td><code>T02</code></td><td>⚡ Bearish Reversal Confirmed</td><td>Two layers confirmed a bearish turn against the broader bullish structure. Highest-priority bearish signal.</td></tr>
+      <tr><td><code>T03</code></td><td>▲ Bullish Reversal Forming</td><td>Fastest scales turned bullish while the slowest are still bearish. Early warning — not yet confirmed.</td></tr>
+      <tr><td><code>T04</code></td><td>▼ Bearish Reversal Forming</td><td>Fastest scales turned bearish while the slowest are still bullish. Early bearish warning.</td></tr>
+      <tr><td><code>T05</code></td><td>▲▲ Strong Uptrend</td><td>5+ of 6 scales agree on bullish direction. Near-total upward consensus established.</td></tr>
+      <tr><td><code>T06</code></td><td>▼▼ Strong Downtrend</td><td>5+ of 6 scales agree on bearish direction. Near-total downward consensus.</td></tr>
+      <tr><td><code>T07</code></td><td>▲ Hidden Bullish Bias</td><td>Structural (longest) scales both turned bullish while short-term noise masks it.</td></tr>
+      <tr><td><code>T08</code></td><td>▼ Hidden Bearish Bias</td><td>Structural scales both turned bearish under the surface.</td></tr>
+      <tr><td><code>T09</code></td><td>▲ Uptrend Active</td><td>Majority (3–4) of scales agree on bullish direction.</td></tr>
+      <tr><td><code>T10</code></td><td>▼ Downtrend Active</td><td>Majority of scales agree on bearish direction.</td></tr>
+      <tr><td><code>T11</code></td><td>◆ No Clear Trend</td><td>Direction lost — scales disagree. Caution.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Conviction Alerts (C1–C3)</h3>
+  <table class="alert-table">
+    <thead><tr><th>Code</th><th>Alert Name</th><th>What It Means</th></tr></thead>
+    <tbody>
+      <tr><td><code>C1</code></td><td>🔥 Conviction → HIGH</td><td>Powerful moves across multiple time horizons. Whatever signal is active, it has strong muscle behind it.</td></tr>
+      <tr><td><code>C2</code></td><td>Conviction → MODERATE</td><td>Normal move strength. Standard energy level.</td></tr>
+      <tr><td><code>C3</code></td><td>Conviction → LOW</td><td>Weak momentum. Signals are present but moves are timid.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Efficiency Coupling Alerts (E01–E19)</h3>
+  <p>Fire when the combined efficiency + trend state changes.</p>
+  <table class="alert-table">
+    <thead><tr><th>Code</th><th>State</th><th>What It Means</th></tr></thead>
+    <tbody>
+      <tr><td><code>E01</code></td><td>⚡ BULL SURGE</td><td>Extreme efficiency backing the uptrend — explosive continuation.</td></tr>
+      <tr><td><code>E02</code></td><td>⚡ BEAR SURGE</td><td>Extreme efficiency backing the downtrend.</td></tr>
+      <tr><td><code>E03</code></td><td>BULL CONFIRMED</td><td>Strong efficiency supporting the uptrend.</td></tr>
+      <tr><td><code>E04</code></td><td>BEAR CONFIRMED</td><td>Strong efficiency supporting the downtrend.</td></tr>
+      <tr><td><code>E05</code></td><td>Bull Active</td><td>Normal efficiency in bullish direction.</td></tr>
+      <tr><td><code>E06</code></td><td>Bear Active</td><td>Normal efficiency in bearish direction.</td></tr>
+      <tr><td><code>E07</code></td><td>Bull Stalling</td><td>Weak efficiency despite uptrend — losing steam.</td></tr>
+      <tr><td><code>E08</code></td><td>Bear Stalling</td><td>Weak efficiency despite downtrend.</td></tr>
+      <tr><td><code>E09</code></td><td>⚠ STRONG BEAR COUNTER</td><td>Extreme bearish efficiency against the uptrend. Danger.</td></tr>
+      <tr><td><code>E10</code></td><td>⚠ STRONG BULL COUNTER</td><td>Extreme bullish efficiency against the downtrend.</td></tr>
+      <tr><td><code>E11</code></td><td>Bear Pressure</td><td>Strong bearish push against the uptrend.</td></tr>
+      <tr><td><code>E12</code></td><td>Bull Pressure</td><td>Strong bullish push against the downtrend.</td></tr>
+      <tr><td><code>E13</code></td><td>Mild Resistance</td><td>Moderate counter-move within an uptrend.</td></tr>
+      <tr><td><code>E14</code></td><td>Mild Support</td><td>Moderate counter-move within a downtrend.</td></tr>
+      <tr><td><code>E15</code></td><td>Noise</td><td>Negligible move against the trend.</td></tr>
+      <tr><td><code>E16</code></td><td>Extreme Move</td><td>Explosive move in a trendless market.</td></tr>
+      <tr><td><code>E17</code></td><td>Strong Move</td><td>Strong move without an established trend.</td></tr>
+      <tr><td><code>E18</code></td><td>Normal</td><td>Ordinary activity, no clear trend.</td></tr>
+      <tr><td><code>E19</code></td><td>Indecisive</td><td>Flat, directionless market.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Efficiency Momentum Alerts (M1–M4)</h3>
+  <table class="alert-table">
+    <thead><tr><th>Code</th><th>State</th><th>What It Means</th></tr></thead>
+    <tbody>
+      <tr><td><code>M1</code></td><td>📈 Efficiency Accelerating</td><td>Move quality surging. Trend gaining power rapidly.</td></tr>
+      <tr><td><code>M2</code></td><td>Efficiency Sharpening</td><td>Move quality gradually improving. Healthy development.</td></tr>
+      <tr><td><code>M3</code></td><td>Efficiency Steady</td><td>No significant quality change. Stable.</td></tr>
+      <tr><td><code>M4</code></td><td>📉 Efficiency Fading</td><td>Move quality deteriorating. Watch for trend exhaustion.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Volume Scenario Alerts (V01–V16)</h3>
+  <table class="alert-table">
+    <thead><tr><th>Code</th><th>Scenario</th><th>What It Means</th></tr></thead>
+    <tbody>
+      <tr><td><code>V01</code></td><td>⚡ Full Buy Confirmation</td><td>Extreme volume confirms the uptrend.</td></tr>
+      <tr><td><code>V02</code></td><td>⚡ Full Sell Confirmation</td><td>Extreme volume confirms the downtrend.</td></tr>
+      <tr><td><code>V03</code></td><td>✓ Healthy Buy Support</td><td>Solid volume supports the uptrend.</td></tr>
+      <tr><td><code>V04</code></td><td>✓ Healthy Sell Support</td><td>Solid volume supports the downtrend.</td></tr>
+      <tr><td><code>V05</code></td><td>◆ Weak Buy Support</td><td>Buying favors uptrend but volume is thin.</td></tr>
+      <tr><td><code>V06</code></td><td>◆ Weak Sell Support</td><td>Selling favors downtrend but volume is thin.</td></tr>
+      <tr><td><code>V07</code></td><td>⚠ Major Sell Counter</td><td>Extreme selling opposing the uptrend.</td></tr>
+      <tr><td><code>V08</code></td><td>⚠ Major Buy Counter</td><td>Extreme buying opposing the downtrend.</td></tr>
+      <tr><td><code>V09</code></td><td>⚠ Sell Pressure Growing</td><td>Significant selling against the uptrend.</td></tr>
+      <tr><td><code>V10</code></td><td>⚠ Buy Pressure Growing</td><td>Significant buying against the downtrend.</td></tr>
+      <tr><td><code>V11</code></td><td>◇ Normal Correction</td><td>Minor counter-move. Noise.</td></tr>
+      <tr><td><code>V12</code></td><td>💥 Breakout Candidate</td><td>Extreme one-sided volume, no trend yet.</td></tr>
+      <tr><td><code>V13</code></td><td>● Dead Market</td><td>No meaningful volume from either side.</td></tr>
+      <tr><td><code>V14</code></td><td>⚠ Volume Divergence</td><td>Trend continues but volume declining.</td></tr>
+      <tr><td><code>V15</code></td><td>🔍 Quiet Accumulation</td><td>Quiet buying near lows — possible positioning.</td></tr>
+      <tr><td><code>V16</code></td><td>🔍 Quiet Distribution</td><td>Quiet selling near highs — possible unwinding.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Live Volume Spike (L1)</h3>
+  <div class="signal-card" style="border-color:var(--red)">
+    <div class="signal-header"><span class="tag tag-red">🔴 LIVE: Volume Spike</span></div>
+    <div class="signal-desc">
+      <p>This is the <strong>only alert that monitors the current open bar</strong>. It fires when the live bar's volume is more than 2× the previous bar AND ranks in the top 5% of the last 49 bars.</p>
+      <p style="margin-top:8px"><strong>Important:</strong> Set this alert's frequency to <strong>"Once Per Bar"</strong> (not "Once Per Bar Close") because it monitors real-time data. Values may fluctuate while the bar is open — once the bar closes, everything locks permanently.</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:17px;font-weight:700;margin:28px 0 14px">Alert Message Content</h3>
+  <p>Every alert message includes: the symbol name, timeframe, the signal description, the current alignment or efficiency or volume rank value, the price, and the timestamp. You can use these in TradingView's alert notification templates.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: SETTINGS ═══ -->
+<section class="section" id="settings" data-search="settings input option configuration font size position mobile tier language color transparency leader candle box trend line refresh extension style width volume method intrabar timeframe footprint ticks value area">
+  <div class="section-label">Chapter 8</div>
+  <h2 class="section-title">Settings Reference</h2>
+  <p class="section-subtitle">Every input option explained — know exactly what each setting does.</p>
+
+  <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px">Access Tier</h3>
+  <div class="setting-item"><h4>Subscription Plan <span class="setting-default">Default: Basic (Free)</span></h4><p>Select your TradingView plan to unlock corresponding features. Options: Basic (Free), Essential and Plus, Premium and Ultimate. Each higher tier includes all features from tiers below it.</p></div>
+
+  <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px">Dashboard</h3>
+  <div class="setting-item"><h4>Font Size <span class="setting-default">Default: 12</span></h4><p>Text size of the dashboard panel. Range: 6–50. Lower = compact, higher = more prominent.</p></div>
+  <div class="setting-item"><h4>Position <span class="setting-default">Default: Top Right</span></h4><p>Where the dashboard appears on your chart. 9 positions available (Top/Middle/Bottom × Left/Center/Right).</p></div>
+  <div class="setting-item"><h4>Mobile Dashboard <span class="setting-default">Default: Off</span></h4><p>Replaces the full desktop panel with a slim 5-row mobile version showing only the most actionable data.</p></div>
+  <div class="setting-item"><h4>Mobile Font Size <span class="setting-default">Default: 6</span></h4><p>Text size for the mobile dashboard. Default 6 is the smallest possible to maximize screen space on phones.</p></div>
+  <div class="setting-item"><h4>Dashboard Language <span class="setting-default">Default: English</span></h4><p>Display language for all dashboard text, labels, and narratives. Options: English, Türkçe, العربية. Input settings and alert messages remain in English.</p></div>
+
+  <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px">Candle Grouping</h3>
+  <div class="setting-item"><h4>Box Color <span class="setting-default">Default: Purple (#9d4e9d)</span></h4><p>Color for all grouping boxes.</p></div>
+  <div class="setting-item"><h4>Box Transparency <span class="setting-default">Default: 90</span></h4><p>Transparency of grouping boxes. 0 = fully opaque, 100 = invisible.</p></div>
+  <div class="setting-item"><h4>Show Leader Candles <span class="setting-default">Default: On</span></h4><p>Display composite leader candles at the center of each grouping period. When active, regular chart candles are hidden for a clean structural view.</p></div>
+
+  <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px">Leader Trend Lines</h3>
+  <div class="setting-item"><h4>Show Leader Trend Lines <span class="setting-default">Default: On</span></h4><p>Enable structural trend lines connecting the broad-scale and mid-scale leader candle highs/lows with forward projection.</p></div>
+  <div class="setting-item"><h4>Refresh Cycle (bars) <span class="setting-default">Default: 7</span></h4><p>How many confirmed bars between trend line recalculations. Lines stay frozen between refreshes. Lower = more updates, higher = more stable reference.</p></div>
+  <div class="setting-item"><h4>Forward Extension (bars) <span class="setting-default">Default: 14</span></h4><p>How many bars forward the trend lines project beyond their anchor point.</p></div>
+  <div class="setting-item"><h4>High Line Color <span class="setting-default">Default: Green (#06d6a0)</span></h4><p>Color for the upper trend line (connecting highs).</p></div>
+  <div class="setting-item"><h4>Low Line Color <span class="setting-default">Default: Red (#ef476f)</span></h4><p>Color for the lower trend line (connecting lows).</p></div>
+  <div class="setting-item"><h4>Line Style <span class="setting-default">Default: Solid</span></h4><p>Visual style: Solid, Dashed, or Dotted.</p></div>
+  <div class="setting-item"><h4>Line Width <span class="setting-default">Default: 2</span></h4><p>Thickness of the trend lines. Range: 1–5.</p></div>
+
+  <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px">Trend Engine</h3>
+  <div class="setting-item"><h4>Show Trend Engine Row <span class="setting-default">Default: On</span></h4><p>Toggle the trend engine section in the dashboard. The engine always runs internally — this only controls display.</p></div>
+
+  <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px">Candle Efficiency</h3>
+  <div class="setting-item"><h4>Show Efficiency Row <span class="setting-default">Default: On</span></h4><p>Toggle the move quality section in the dashboard.</p></div>
+
+  <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px">Volume Decomposition</h3>
+  <div class="setting-item"><h4>Show Volume Row <span class="setting-default">Default: On</span></h4><p>Toggle the volume decomposition section in the dashboard.</p></div>
+  <div class="setting-item"><h4>Volume Method <span class="setting-default">Default: Geometry</span></h4><p>How volume is split into buy/sell. Geometry works on all plans. Intrabar uses lower-timeframe data — requires Essential+.</p></div>
+  <div class="setting-item"><h4>Intrabar Timeframe <span class="setting-default">Default: 1 (minute)</span></h4><p>Timeframe used for intrabar volume classification. 1 minute recommended. Only used when Intrabar method is selected.</p></div>
+
+  <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px">Volume Footprint</h3>
+  <div class="setting-item"><h4>Footprint Method <span class="setting-default">Default: Geometry</span></h4><p>How volume is distributed across price levels. Geometry works on all plans. Native uses real tick-level data — requires Premium+.</p></div>
+  <div class="setting-item"><h4>Ticks Per Row (Native only) <span class="setting-default">Default: 1</span></h4><p>Price granularity of the native footprint. Each row covers this many ticks (smallest price increment). Lower = finer detail.</p></div>
+  <div class="setting-item"><h4>Value Area % (Native only) <span class="setting-default">Default: 70</span></h4><p>Percentage of total volume used to calculate the Value Area. Standard is 70%.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: GLOSSARY ═══ -->
+<section class="section" id="glossary" data-search="glossary term definition vocabulary dictionary explain meaning">
+  <div class="section-label">Chapter 9</div>
+  <h2 class="section-title">Glossary</h2>
+  <p class="section-subtitle">Every term used in this indicator, defined in plain language.</p>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Alignment Score<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>A number from −6 to +6 showing how many of the 6 analysis scales agree on direction. +6 = all bullish, −6 = all bearish, 0 = total disagreement.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Cascade (Reversal Confirmed)<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>The strongest reversal signal. Fires when the short-term AND mid-term scales both independently turn against the long-term direction. Two separate confirmations of the turn.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Choppy<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>A market condition where price moves back and forth without making progress in any direction. Efficiency below 20%. Like running on a treadmill — lots of movement, zero displacement. Trading in choppy conditions is risky because there's no directional edge.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Conviction<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>How strong the moves behind a signal are — not just the direction, but the power. HIGH conviction means the moves across multiple time horizons are large and decisive. LOW conviction means the direction may be right but the energy is weak.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Delta (Volume)<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>Buy Volume minus Sell Volume. A positive delta means buyers put in more volume than sellers on that candle. Negative delta means sellers dominated. It's the simplest measure of who won the battle on each bar.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Divergence (Reversal Forming)<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>An early-warning reversal signal. The fastest scales (3 and 7-bar) have turned in one direction while the slowest scales (29 and 49-bar) still point the other way. The structure is starting to crack from the inside — but not yet confirmed.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Efficiency<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>The percentage of a candle group's total motion that became directional displacement. 100% = every bit of movement went in one direction (pure trend). 0% = the market moved a lot but ended exactly where it started (pure noise). A fundamental measure of move quality.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Footprint<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>A way of viewing volume not just as a total number, but distributed across each price level within a period. Shows WHERE the volume happened, not just how much. Reveals support, resistance, and fair value at specific prices.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Grouping Scale<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>The indicator analyzes 6 different time horizons simultaneously: 3, 7, 13, 19, 29, and 49 bars. Each is called a "scale" or "grouping period." Small scales react fast (noisy), large scales react slow (smooth, structural).</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Hidden Bias<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>When the biggest structural scales (29 and 49-bar) both agree on a direction, but the short-term noise makes the overall alignment look neutral. The structural lean is real but hidden from surface-level analysis.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Leader Candle<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>A composite candle that merges all candles in a grouping period into a single OHLC candle. Simplifies the chart by replacing many small candles with one summary candle that shows the group's true structural character.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Macro Bias<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>Same as Hidden Bias — the largest time horizons agree on direction even when the overall picture is unclear. A structural signal hidden beneath short-term noise.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Point of Control (POC)<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>The single price level where the most total volume traded within a grouping period. The "fair value" — the price most participants agreed on. POC levels act as magnets: price tends to return to them.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Repaint<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>When an indicator changes its past values after they were already displayed. A repainting indicator might show a "Buy" signal on a historical bar that wasn't actually there when that bar was live. <strong>This indicator does NOT repaint.</strong> All signals lock on bar close and never change. The only exception is the Live Volume Spike alert (L1), which monitors the current open bar by design — and its values lock once the bar closes.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Trend Coupling<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>The process of combining efficiency (move quality) with the active trend direction. A strong move in the trend's direction = "confirmed." A strong move against the trend = "counter-pressure." This gives you context that raw efficiency alone can't provide.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">📘</span>Value Area<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>The price range containing a specified percentage (default 70%) of the total volume. If 70% of all volume traded between $84.00 and $86.00, that range is the Value Area. Price tends to stay within or return to the Value Area. Available with the Native footprint method only.</p></div></div></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CHAPTER: FAQ ═══ -->
+<section class="section" id="faq" data-search="faq question answer repaint market timeframe dash blank geometry intrabar native help troubleshoot">
+  <div class="section-label">Chapter 10</div>
+  <h2 class="section-title">FAQ & Troubleshooting</h2>
+  <p class="section-subtitle">Common questions and solutions.</p>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>Does this indicator repaint?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p><strong>No.</strong> All calculations and signals are anchored at the last closed bar. Once a bar closes, nothing changes — colors, labels, values, everything locks permanently. The only exception is the <strong>Live Volume Spike alert (L1)</strong>, which monitors the current open bar by design. Even this value locks the moment the bar closes.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>What markets does it work on?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>Any instrument available on TradingView — stocks, forex, crypto, commodities, indices, futures. The indicator automatically adjusts to each instrument's characteristics.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>What timeframe should I use?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>The indicator is <strong>multi-timeframe by design</strong> — it works on any timeframe. It analyzes 6 different scales internally regardless of your chart timeframe. Use whatever timeframe matches your trading style.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>Why do I see "—" in some dashboard cells?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>This means there isn't enough bar history yet. The 49-bar scale needs at least 49 closed bars to produce a value. As more bars load, the values will populate. This is normal on newly loaded charts.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>Geometry vs Intrabar — which volume method should I use?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p><strong>Geometry</strong> is the default and works on all plans. It provides a solid estimate. <strong>Intrabar</strong> is more precise but requires an Essential or higher TradingView plan and uses lower-timeframe data. If your plan supports it and you want higher accuracy, use Intrabar. Otherwise, Geometry is perfectly adequate.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>Geometry vs Native footprint — which should I use?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p><strong>Geometry</strong> estimates volume distribution and works on all plans. <strong>Native</strong> uses real tick-level data for maximum precision but requires a Premium or Ultimate TradingView plan. If you have access, Native gives you the most accurate footprint data.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>How do I set up alerts properly?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>1. Click the alert bell on TradingView. 2. Select the indicator. 3. Choose your desired condition (e.g., "T01 ⚡ Bullish Reversal Confirmed"). 4. Set frequency to <strong>"Once Per Bar Close"</strong> for all alerts except L1. 5. For L1 (Live Volume Spike), set frequency to <strong>"Once Per Bar"</strong>. 6. Configure your notification method (popup, email, webhook, etc.).</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>What does the mobile dashboard show vs desktop?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p>The desktop dashboard shows all active modules in full detail. The mobile dashboard is a condensed 5-row version showing only the most actionable data: trend direction and state, move quality, and volume pressure. Enable mobile mode in settings when trading on a phone.</p></div></div></div>
+
+  <div class="accordion"><button class="accordion-trigger" onclick="toggleAcc(this)" aria-expanded="false"><span class="acc-icon">❓</span>Is this a signal bot?<span class="acc-arrow">▼</span></button><div class="accordion-body"><div class="accordion-content"><p><strong>No.</strong> This is a structural analysis tool. It shows you the current state of trend, efficiency, and volume — but the trading decision is always yours. It gives you the information; you decide what to do with it.</p></div></div></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ ABOUT ═══ -->
+<section class="section" id="about" data-search="about ata sabanci profile contact tradingview twitter X">
+  <div class="section-label">About</div>
+  <h2 class="section-title">Ata Sabancı</h2>
+  <p class="section-subtitle">International affairs & market structure analyst.</p>
+  <p><em>"Uncovering hidden market depth through Volume Dynamics & Data-Driven Logic."</em></p>
+  <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+    <a href="https://www.tradingview.com/u/ata_sabanci/#published-scripts" target="_blank" rel="noopener" class="btn-tv">TradingView Profile</a>
+    <a href="https://www.tradingview.com/script/EDyXsADY-Smart-Trader-SNIF-OFF-5-1-Trade-Finder-By-Ata-Sabanci/" target="_blank" rel="noopener" class="btn-outline">Get the Indicator</a>
+    <a href="https://x.com/sabanci_ata" target="_blank" rel="noopener" class="btn-outline">𝕏 @sabanci_ata</a>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="https://www.tradingview.com/u/ata_sabanci/#published-scripts" target="_blank" rel="noopener">TradingView Profile</a>
+    <a href="https://www.tradingview.com/script/EDyXsADY-Smart-Trader-SNIF-OFF-5-1-Trade-Finder-By-Ata-Sabanci/" target="_blank" rel="noopener">Indicator Page</a>
+    <a href="https://x.com/sabanci_ata" target="_blank" rel="noopener">𝕏 Twitter</a>
+  </div>
+  <p>Smart Trader — SNIF-OFF 5.1, Trade Finder · By Ata Sabancı</p>
+  <p style="margin-top:8px;font-size:11px;color:var(--text-muted)">This indicator is designed for educational and analytical purposes. It is not financial advice. All trading involves risk. Always do your own research.</p>
 </footer>
 
-<!-- ══════════════════════════════════════════════════════════
-     JAVASCRIPT
-     ══════════════════════════════════════════════════════════ -->
+</div>
+</main>
+
 <script>
-/* ═══════════════════════════════════════════════
-   LANGUAGE SYSTEM
-   ═══════════════════════════════════════════════ */
-let currentLang = 'en';
+// ── Sidebar toggle (mobile) ──
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.querySelector('.sidebar-overlay').classList.toggle('show');
+}
 
-function setLang(lang) {
-  currentLang = lang;
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+// ── Accordion ──
+function toggleAcc(btn){
+  const body=btn.nextElementSibling;
+  const expanded=btn.getAttribute('aria-expanded')==='true';
+  btn.setAttribute('aria-expanded',!expanded);
+  if(!expanded){body.classList.add('open')}else{body.classList.remove('open')}
+}
 
-  // Toggle visibility of all data-lang elements
-  document.querySelectorAll('[data-lang]').forEach(el => {
-    if (el.tagName === 'SPAN' || el.tagName === 'A' || el.tagName === 'P' || el.tagName === 'DIV') {
-      const isMatch = el.getAttribute('data-lang') === lang;
-      if (el.tagName === 'SPAN' || el.tagName === 'A') {
-        el.style.display = isMatch ? 'inline' : 'none';
-      } else {
-        el.style.display = isMatch ? 'block' : 'none';
-      }
+// ── Active nav link ──
+const navLinks=document.querySelectorAll('.nav-link');
+const sections=document.querySelectorAll('.section, .hero');
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id;
+      navLinks.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+id)});
     }
   });
+},{rootMargin:'-80px 0px -60% 0px',threshold:0});
+sections.forEach(s=>{if(s.id)observer.observe(s)});
 
-  // Update active button
-  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-  event.target.classList.add('active');
-
-  // If quiz is active, re-render current question
-  if (document.getElementById('quizOverlay').classList.contains('open')) {
-    if (quizCurrentQ < quizData.length) {
-      renderQuestion(quizCurrentQ);
-    }
-  }
-}
-
-/* ═══════════════════════════════════════════════
-   QUIZ ENGINE
-   ═══════════════════════════════════════════════ */
-const pollLinks = {
-  en: 'https://x.com/sabanci_ata/status/2025126286104875397',
-  tr: 'https://x.com/sabanci_ata/status/2025126782593089632',
-  ar: 'https://x.com/sabanci_ata/status/2025126596294725807'
-};
-
-const quizData = [
-  {
-    q: { en:"What does the candle body represent?", tr:"Mum gövdesi neyi temsil eder?", ar:"ماذا يمثل جسم الشمعة؟" },
-    opts: {
-      en:["High and Low prices","Opening and Closing prices","Volume traded","Time elapsed"],
-      tr:["En yüksek ve en düşük fiyatları","Açılış ve kapanış fiyatlarını","İşlem hacmini","Geçen süreyi"],
-      ar:["أعلى وأدنى سعر","سعر الافتتاح والإغلاق","حجم التداول","الوقت المنقضي"]
-    },
-    correct: 1,
-    exp: {
-      en:"The body shows the distance between Open and Close. A filled/red body means Close < Open (bearish). A hollow/green body means Close > Open (bullish).",
-      tr:"Gövde, Açılış ve Kapanış arasındaki mesafeyi gösterir. Dolu/kırmızı gövde Kapanış < Açılış (düşüş), boş/yeşil gövde Kapanış > Açılış (yükseliş) anlamına gelir.",
-      ar:"الجسم يُظهر المسافة بين الافتتاح والإغلاق. الجسم الممتلئ/الأحمر يعني الإغلاق < الافتتاح (هبوطي). الجسم الأخضر يعني الإغلاق > الافتتاح (صعودي)."
-    }
-  },
-  {
-    q: { en:"What does a long upper wick indicate?", tr:"Uzun üst fitil neyi gösterir?", ar:"ماذا يعني الفتيل العلوي الطويل؟" },
-    opts: {
-      en:["Strong buying pressure","Sellers pushed price down from highs","Low volume","Market is closed"],
-      tr:["Güçlü alım baskısı","Satıcılar fiyatı yükseklerden aşağı itti","Düşük hacim","Piyasa kapalı"],
-      ar:["ضغط شراء قوي","البائعون دفعوا السعر للأسفل من القمم","حجم منخفض","السوق مغلق"]
-    },
-    correct: 1,
-    exp: {
-      en:"A long upper wick means price reached a high but sellers rejected it, pushing it back down. The longer the wick, the stronger the rejection.",
-      tr:"Uzun üst fitil, fiyatın bir tepeye ulaştığını ancak satıcıların onu reddettiğini gösterir. Fitil ne kadar uzunsa, ret o kadar güçlüdür.",
-      ar:"الفتيل العلوي الطويل يعني أن السعر وصل لقمة لكن البائعين رفضوه ودفعوه للأسفل. كلما طال الفتيل، كان الرفض أقوى."
-    }
-  },
-  {
-    q: { en:"In a bearish candle, which is higher — Open or Close?", tr:"Düşüş mumunda hangisi daha yüksektir — Açılış mı Kapanış mı?", ar:"في الشمعة الهبوطية، أيهما أعلى — الافتتاح أم الإغلاق؟" },
-    opts: {
-      en:["Close is higher","They are equal","Open is higher","Depends on volume"],
-      tr:["Kapanış daha yüksek","Eşitler","Açılış daha yüksek","Hacme bağlı"],
-      ar:["الإغلاق أعلى","متساويان","الافتتاح أعلى","يعتمد على الحجم"]
-    },
-    correct: 2,
-    exp: {
-      en:"In a bearish candle, the Open is above the Close — price dropped during that period. The body color (red/filled) confirms the bearish direction.",
-      tr:"Düşüş mumunda Açılış, Kapanışın üzerindedir — fiyat o dönemde düşmüştür. Gövde rengi (kırmızı/dolu) düşüş yönünü doğrular.",
-      ar:"في الشمعة الهبوطية، الافتتاح فوق الإغلاق — السعر انخفض خلال تلك الفترة. لون الجسم (أحمر/ممتلئ) يؤكد الاتجاه الهبوطي."
-    }
-  },
-  {
-    q: { en:"What does OHLC stand for?", tr:"OHLC ne anlama gelir?", ar:"ماذا يعني OHLC؟" },
-    opts: {
-      en:["Open, High, Low, Close","Open, Histogram, Line, Candle","Order, Hold, Limit, Cancel","Oscillator, High, Low, Channel"],
-      tr:["Open, High, Low, Close","Open, Histogram, Line, Candle","Order, Hold, Limit, Cancel","Oscillator, High, Low, Channel"],
-      ar:["Open, High, Low, Close","Open, Histogram, Line, Candle","Order, Hold, Limit, Cancel","Oscillator, High, Low, Channel"]
-    },
-    correct: 0,
-    exp: {
-      en:"OHLC = Open, High, Low, Close — the four data points that define every single candle on a chart. This is the foundation of all candlestick analysis.",
-      tr:"OHLC = Open, High, Low, Close — grafikteki her bir mumu tanımlayan dört veri noktası. Tüm mum analizi bunun üzerine kuruludur.",
-      ar:"OHLC = الافتتاح، الأعلى، الأدنى، الإغلاق — النقاط الأربع التي تُعرّف كل شمعة على الشارت. هذا أساس كل تحليل الشموع."
-    }
-  },
-  {
-    q: { en:"What does a doji candle signal?", tr:"Doji mumu neyi işaret eder?", ar:"ماذا تشير شمعة الدوجي؟" },
-    opts: {
-      en:["Strong trend continuation","Market indecision — Open nearly equals Close","High volume breakout","End of trading session"],
-      tr:["Güçlü trend devamı","Piyasa kararsızlığı — Açılış ve Kapanış neredeyse eşit","Yüksek hacimli kırılım","İşlem seansı sonu"],
-      ar:["استمرار قوي للاتجاه","تردد السوق — الافتتاح يساوي تقريباً الإغلاق","اختراق بحجم عالٍ","نهاية جلسة التداول"]
-    },
-    correct: 1,
-    exp: {
-      en:"A doji forms when Open and Close are nearly the same, creating a very small or no body. It signals indecision — neither buyers nor sellers won that period.",
-      tr:"Doji, Açılış ve Kapanış neredeyse aynı olduğunda oluşur ve çok küçük veya hiç gövde olmaz. Kararsızlığı işaret eder — ne alıcılar ne satıcılar kazanmıştır.",
-      ar:"الدوجي تتكون عندما يكون الافتتاح والإغلاق متساويين تقريباً، فيكون الجسم صغير جداً أو معدوم. تشير للتردد — لا المشترون ولا البائعون سيطروا."
-    }
-  },
-  {
-    q: { en:"What is a backtest?", tr:"Backtest (geriye dönük test) nedir?", ar:"ما هو الاختبار التاريخي (Backtest)؟" },
-    opts: {
-      en:["Testing your internet connection","Running a strategy on historical data to evaluate performance","Trading with real money for one day","Comparing two different brokers"],
-      tr:["İnternet bağlantınızı test etmek","Bir stratejiyi geçmiş verilerde çalıştırarak performansını değerlendirmek","Bir gün gerçek parayla işlem yapmak","İki farklı brokeri karşılaştırmak"],
-      ar:["اختبار اتصال الإنترنت","تشغيل استراتيجية على بيانات تاريخية لتقييم الأداء","التداول بأموال حقيقية ليوم واحد","مقارنة وسيطين مختلفين"]
-    },
-    correct: 1,
-    exp: {
-      en:"A backtest applies your strategy rules to past market data to see how it would have performed. It shows win rate, profit, drawdown, and other metrics before you risk real capital.",
-      tr:"Backtest, strateji kurallarınızı geçmiş piyasa verilerine uygulayarak nasıl performans göstereceğini görmenizi sağlar. Gerçek sermayeyi riske atmadan kazanma oranı, kâr, düşüş gibi metrikleri gösterir.",
-      ar:"الاختبار التاريخي يطبّق قواعد استراتيجيتك على بيانات السوق السابقة لمعرفة أدائها. يُظهر نسبة الفوز والربح والتراجع ومقاييس أخرى قبل المخاطرة برأس مال حقيقي."
-    }
-  },
-  {
-    q: { en:"What is win rate?", tr:"Kazanma oranı (win rate) nedir?", ar:"ما هي نسبة الفوز (Win Rate)؟" },
-    opts: {
-      en:["How fast you make trades","Percentage of trades that are profitable","The maximum profit in one trade","Number of trades per day"],
-      tr:["Ne kadar hızlı işlem yaptığınız","Kârlı işlemlerin yüzdesi","Bir işlemdeki maksimum kâr","Günlük işlem sayısı"],
-      ar:["سرعة تنفيذ الصفقات","نسبة الصفقات الرابحة من إجمالي الصفقات","أقصى ربح في صفقة واحدة","عدد الصفقات اليومية"]
-    },
-    correct: 1,
-    exp: {
-      en:"Win rate = (winning trades / total trades) × 100. A 60% win rate means 6 out of 10 trades are profitable. Important: high win rate alone doesn't guarantee profitability — risk-to-reward matters too.",
-      tr:"Kazanma oranı = (kazanan işlemler / toplam işlemler) × 100. %60 kazanma oranı, 10 işlemden 6'sının kârlı olduğu anlamına gelir. Önemli: yüksek kazanma oranı tek başına kârlılığı garanti etmez — risk/ödül oranı da önemlidir.",
-      ar:"نسبة الفوز = (الصفقات الرابحة / إجمالي الصفقات) × 100. نسبة 60% تعني 6 من 10 صفقات رابحة. مهم: نسبة فوز عالية وحدها لا تضمن الربحية — نسبة المخاطرة للعائد مهمة أيضاً."
-    }
-  },
-  {
-    q: { en:"What is profit factor?", tr:"Kâr faktörü (profit factor) nedir?", ar:"ما هو عامل الربح (Profit Factor)؟" },
-    opts: {
-      en:["Total profit minus total loss","Gross profit divided by gross loss","Average profit per trade","Number of profitable days"],
-      tr:["Toplam kâr eksi toplam zarar","Brüt kâr bölü brüt zarar","İşlem başına ortalama kâr","Kârlı gün sayısı"],
-      ar:["إجمالي الربح ناقص إجمالي الخسارة","إجمالي الربح مقسوم على إجمالي الخسارة","متوسط الربح لكل صفقة","عدد الأيام الرابحة"]
-    },
-    correct: 1,
-    exp: {
-      en:"Profit Factor = Gross Profit / Gross Loss. If PF = 2.0, you made $2 for every $1 lost. PF > 1.0 = profitable system. PF > 2.0 = strong system. PF < 1.0 = losing system.",
-      tr:"Kâr Faktörü = Brüt Kâr / Brüt Zarar. PF = 2.0 ise, kaybedilen her 1₺ için 2₺ kazanılmıştır. PF > 1.0 = kârlı sistem. PF > 2.0 = güçlü sistem. PF < 1.0 = zararlı sistem.",
-      ar:"عامل الربح = إجمالي الربح / إجمالي الخسارة. إذا كان 2.0، فأنت ربحت 2$ مقابل كل 1$ خسارة. أكبر من 1.0 = نظام رابح. أكبر من 2.0 = نظام قوي. أقل من 1.0 = نظام خاسر."
-    }
-  },
-  {
-    q: { en:"What is drawdown?", tr:"Drawdown (düşüş) nedir?", ar:"ما هو التراجع (Drawdown)؟" },
-    opts: {
-      en:["The total number of losing trades","Peak-to-trough decline in account equity","The spread between bid and ask","Slippage on order execution"],
-      tr:["Toplam zararlı işlem sayısı","Hesap özsermayesindeki tepeden dibe düşüş","Alış ve satış fiyatı arasındaki fark","Emir uygulamasındaki kayma"],
-      ar:["إجمالي عدد الصفقات الخاسرة","الانخفاض من القمة إلى القاع في رصيد الحساب","الفرق بين سعر العرض والطلب","الانزلاق في تنفيذ الأوامر"]
-    },
-    correct: 1,
-    exp: {
-      en:"Drawdown measures the largest drop from a peak in your equity to the lowest point before a new peak. Max drawdown of 20% means your account once dropped 20% from its highest point. Lower drawdown = more stable strategy.",
-      tr:"Drawdown, özsermayenizdeki en yüksek noktadan yeni bir zirve öncesi en düşük noktaya kadar olan en büyük düşüşü ölçer. %20 maksimum drawdown, hesabınızın en yüksek noktasından %20 düştüğü anlamına gelir. Düşük drawdown = daha istikrarlı strateji.",
-      ar:"التراجع يقيس أكبر انخفاض من قمة في رصيدك إلى أدنى نقطة قبل قمة جديدة. تراجع أقصى 20% يعني أن حسابك انخفض 20% من أعلى نقطة وصلها. تراجع أقل = استراتيجية أكثر استقراراً."
-    }
-  },
-  {
-    q: { en:"What is risk-to-reward ratio?", tr:"Risk/ödül oranı nedir?", ar:"ما هي نسبة المخاطرة للعائد؟" },
-    opts: {
-      en:["How much you risk per day","Potential loss compared to potential gain per trade","Broker commission percentage","Leverage multiplier"],
-      tr:["Günlük ne kadar risk aldığınız","İşlem başına potansiyel kayıp ile potansiyel kazancın karşılaştırması","Broker komisyon yüzdesi","Kaldıraç çarpanı"],
-      ar:["كم تخاطر يومياً","الخسارة المحتملة مقارنة بالربح المحتمل لكل صفقة","نسبة عمولة الوسيط","مضاعف الرافعة المالية"]
-    },
-    correct: 1,
-    exp: {
-      en:"Risk-to-Reward (R:R) compares what you might lose to what you might gain. A 1:3 R:R means risking $1 to potentially gain $3. Even a 40% win rate can be profitable with 1:3 R:R because winners are 3x the size of losers.",
-      tr:"Risk/Ödül (R:R) kaybedebileceğiniz ile kazanabileceğinizi karşılaştırır. 1:3 R:R, 1₺ riskle 3₺ potansiyel kazanç demektir. %40 kazanma oranı bile 1:3 R:R ile kârlı olabilir çünkü kazananlar kaybedenlerden 3 kat büyüktür.",
-      ar:"نسبة المخاطرة للعائد (R:R) تقارن ما قد تخسره بما قد تربحه. نسبة 1:3 تعني مخاطرة 1$ لربح محتمل 3$. حتى نسبة فوز 40% يمكن أن تكون رابحة مع 1:3 لأن الصفقات الرابحة أكبر 3 مرات من الخاسرة."
-    }
-  },
-  {
-    q: { en:"What does volume represent in a candle?", tr:"Bir mumda hacim neyi temsil eder?", ar:"ماذا يمثل الحجم في الشمعة؟" },
-    opts: {
-      en:["Price change percentage","Total contracts or shares traded in that period","Number of candlestick patterns","Time duration of the candle"],
-      tr:["Fiyat değişim yüzdesini","O dönemde işlem gören toplam kontrat veya hisse sayısını","Mum formasyonlarının sayısını","Mumun zaman süresini"],
-      ar:["نسبة تغير السعر","إجمالي العقود أو الأسهم المتداولة في تلك الفترة","عدد أنماط الشموع","المدة الزمنية للشمعة"]
-    },
-    correct: 1,
-    exp: {
-      en:"Volume counts the total number of contracts, shares, or lots exchanged during a candle's time period. High volume = high participation. It confirms the strength or weakness of price movements.",
-      tr:"Hacim, bir mumun zaman diliminde değiş tokuş edilen toplam kontrat, hisse veya lot sayısını sayar. Yüksek hacim = yüksek katılım. Fiyat hareketlerinin gücünü veya zayıflığını doğrular.",
-      ar:"الحجم يحسب إجمالي العقود أو الأسهم أو اللوتات المتبادلة خلال فترة الشمعة. حجم عالٍ = مشاركة عالية. يؤكد قوة أو ضعف حركات الأسعار."
-    }
-  },
-  {
-    q: { en:"What is intrabar analysis?", tr:"İntrabar analiz nedir?", ar:"ما هو التحليل الداخلي (Intrabar)؟" },
-    opts: {
-      en:["Analyzing only the daily bar","Analyzing smaller timeframe data within a larger candle","Comparing bars across different assets","Counting bars on a chart"],
-      tr:["Sadece günlük barı analiz etmek","Büyük bir mumun içindeki küçük zaman dilimi verilerini analiz etmek","Farklı varlıklar arasında barları karşılaştırmak","Grafikteki barları saymak"],
-      ar:["تحليل الشمعة اليومية فقط","تحليل بيانات الإطار الزمني الأصغر داخل شمعة أكبر","مقارنة الشموع بين أصول مختلفة","عد الشموع على الشارت"]
-    },
-    correct: 1,
-    exp: {
-      en:"Intrabar analysis looks inside a larger candle using lower timeframe data. For example, a 1-hour candle contains twelve 5-minute bars. This reveals how price moved WITHIN the candle — not just where it opened and closed.",
-      tr:"İntrabar analiz, düşük zaman dilimi verilerini kullanarak büyük bir mumun içine bakar. Örneğin, 1 saatlik bir mum on iki adet 5 dakikalık bar içerir. Bu, fiyatın mum İÇİNDE nasıl hareket ettiğini gösterir — sadece nerede açılıp kapandığını değil.",
-      ar:"التحليل الداخلي يتعمق داخل شمعة كبيرة باستخدام بيانات إطار زمني أصغر. مثلاً شمعة ساعة تحتوي 12 شمعة 5 دقائق. هذا يكشف كيف تحرك السعر داخل الشمعة — ليس فقط أين افتتح وأغلق."
-    }
-  },
-  {
-    q: { en:"High volume with a small candle body suggests what?", tr:"Yüksek hacim + küçük gövde ne anlama gelir?", ar:"حجم عالٍ مع جسم شمعة صغير يشير إلى ماذا؟" },
-    opts: {
-      en:["Market is trending strongly","Absorption — strong two-sided activity","No one is trading","Data error"],
-      tr:["Piyasa güçlü trend yapıyor","Emilim — güçlü iki yönlü aktivite","Kimse işlem yapmıyor","Veri hatası"],
-      ar:["السوق في اتجاه قوي","امتصاص — نشاط قوي من الطرفين","لا أحد يتداول","خطأ في البيانات"]
-    },
-    correct: 1,
-    exp: {
-      en:"When volume is high but the body is small, it means heavy trading happened but price barely moved. This is absorption — buyers and sellers are fighting equally. Often appears at turning points or key support/resistance levels.",
-      tr:"Hacim yüksek ama gövde küçükse, yoğun işlem yapılmış ama fiyat zar zor hareket etmiştir. Bu emilimdir — alıcılar ve satıcılar eşit güçte savaşıyordur. Genellikle dönüş noktalarında veya önemli destek/direnç seviyelerinde görülür.",
-      ar:"عندما يكون الحجم عالياً لكن الجسم صغير، يعني حدث تداول كثيف لكن السعر بالكاد تحرك. هذا امتصاص — المشترون والبائعون يتصارعون بتساوٍ. يظهر غالباً عند نقاط الانعكاس أو مستويات الدعم/المقاومة الرئيسية."
-    }
-  },
-  {
-    q: { en:"What is volume delta?", tr:"Hacim deltası (volume delta) nedir?", ar:"ما هو دلتا الحجم (Volume Delta)؟" },
-    opts: {
-      en:["Total volume for the day","Difference between buying volume and selling volume","Average volume over 20 periods","Volume compared to yesterday"],
-      tr:["Günlük toplam hacim","Alım hacmi ile satım hacmi arasındaki fark","20 periyotluk ortalama hacim","Dünkü hacimle karşılaştırma"],
-      ar:["إجمالي الحجم اليومي","الفرق بين حجم الشراء وحجم البيع","متوسط الحجم لـ 20 فترة","الحجم مقارنة بالأمس"]
-    },
-    correct: 1,
-    exp: {
-      en:"Volume Delta = Buy Volume - Sell Volume. Positive delta means more aggressive buying. Negative delta means more aggressive selling. It reveals WHO is in control behind the price movement.",
-      tr:"Hacim Deltası = Alım Hacmi - Satım Hacmi. Pozitif delta daha agresif alım, negatif delta daha agresif satım anlamına gelir. Fiyat hareketinin arkasında KİMİN kontrolde olduğunu ortaya koyar.",
-      ar:"دلتا الحجم = حجم الشراء - حجم البيع. دلتا إيجابية تعني شراء أكثر عدوانية. دلتا سلبية تعني بيع أكثر عدوانية. تكشف مَن المسيطر خلف حركة السعر."
-    }
-  },
-  {
-    q: { en:"What is the difference between tick volume and real volume?", tr:"Tick hacmi ile gerçek hacim arasındaki fark nedir?", ar:"ما الفرق بين حجم التك وحجم التداول الحقيقي؟" },
-    opts: {
-      en:["They are the same thing","Tick volume counts price changes; real volume counts actual contracts traded","Tick volume is more accurate","Real volume only works on crypto"],
-      tr:["Aynı şeyler","Tick hacmi fiyat değişimlerini sayar; gerçek hacim işlem gören kontrat sayısını sayar","Tick hacmi daha doğru","Gerçek hacim sadece kriptoda çalışır"],
-      ar:["هما نفس الشيء","حجم التك يحسب تغيرات السعر؛ الحجم الحقيقي يحسب العقود المتداولة فعلياً","حجم التك أكثر دقة","الحجم الحقيقي يعمل فقط على الكريبتو"]
-    },
-    correct: 1,
-    exp: {
-      en:"Tick volume counts how many times price changed (number of ticks). Real volume counts the actual number of contracts/shares traded. Forex typically shows tick volume. Stocks and futures show real volume. Real volume gives more reliable analysis.",
-      tr:"Tick hacmi fiyatın kaç kez değiştiğini (tick sayısı) sayar. Gerçek hacim işlem gören kontrat/hisse sayısını sayar. Forex genellikle tick hacmi gösterir. Hisse ve vadeli işlemler gerçek hacim gösterir. Gerçek hacim daha güvenilir analiz sağlar.",
-      ar:"حجم التك يحسب عدد مرات تغير السعر. الحجم الحقيقي يحسب عدد العقود/الأسهم المتداولة فعلياً. الفوركس عادة يعرض حجم التك. الأسهم والعقود الآجلة تعرض الحجم الحقيقي. الحجم الحقيقي يعطي تحليل أكثر موثوقية."
-    }
-  },
-  {
-    q: { en:"What is a footprint chart?", tr:"Footprint grafik nedir?", ar:"ما هو شارت البصمة (Footprint)؟" },
-    opts: {
-      en:["A chart that shows footstep patterns","Visualization of volume traded at each price level within a candle","A type of line chart","A pattern recognition tool"],
-      tr:["Ayak izi kalıplarını gösteren grafik","Bir mumun içindeki her fiyat seviyesinde işlem gören hacmin görselleştirilmesi","Bir çizgi grafik türü","Bir kalıp tanıma aracı"],
-      ar:["شارت يعرض أنماط البصمات","عرض مرئي لحجم التداول عند كل مستوى سعري داخل الشمعة","نوع من الشارت الخطي","أداة للتعرف على الأنماط"]
-    },
-    correct: 1,
-    exp: {
-      en:"A footprint chart breaks each candle into individual price levels and shows how much volume was traded at each level — split by buyers (ask) and sellers (bid). It's the most granular view of market activity available.",
-      tr:"Footprint grafik, her mumu bireysel fiyat seviyelerine ayırır ve her seviyede alıcılar (ask) ve satıcılar (bid) olarak ne kadar hacim işlem gördüğünü gösterir. Mevcut piyasa aktivitesinin en detaylı görünümüdür.",
-      ar:"شارت البصمة يقسم كل شمعة إلى مستويات سعرية فردية ويُظهر كم حجم تم تداوله عند كل مستوى — مقسم بين المشترين (طلب) والبائعين (عرض). إنه أكثر عرض تفصيلي لنشاط السوق."
-    }
-  },
-  {
-    q: { en:"What does bid/ask imbalance mean?", tr:"Alış/satış dengesizliği ne anlama gelir?", ar:"ماذا يعني عدم توازن العرض/الطلب؟" },
-    opts: {
-      en:["Equal buying and selling","Significantly more aggressive activity on one side at a specific price","The spread is too wide","Market is about to close"],
-      tr:["Eşit alım ve satım","Belirli bir fiyatta bir tarafta önemli ölçüde daha agresif aktivite","Spread çok geniş","Piyasa kapanmak üzere"],
-      ar:["تساوي البيع والشراء","نشاط أكثر عدوانية بشكل ملحوظ من جانب واحد عند سعر محدد","الفرق بين العرض والطلب واسع جداً","السوق على وشك الإغلاق"]
-    },
-    correct: 1,
-    exp: {
-      en:"Bid/ask imbalance occurs when one side dominates at a price level — for example, 5x more buying than selling. This signals aggressive intent and often precedes directional moves. Traders watch imbalances to find where smart money is acting.",
-      tr:"Alış/satış dengesizliği, bir fiyat seviyesinde bir tarafın baskın olduğunda oluşur — örneğin satıştan 5 kat fazla alım. Bu, agresif niyet sinyali verir ve genellikle yönlü hareketlerden önce gelir. Traderlar akıllı paranın nerede hareket ettiğini bulmak için dengesizlikleri izler.",
-      ar:"عدم التوازن يحدث عندما يسيطر جانب واحد عند مستوى سعري — مثلاً شراء 5 أضعاف البيع. هذا يشير لنية عدوانية وغالباً يسبق حركات اتجاهية. المتداولون يراقبون عدم التوازن لاكتشاف أين تتحرك الأموال الذكية."
-    }
-  },
-  {
-    q: { en:"What is POC (Point of Control)?", tr:"POC (Kontrol Noktası) nedir?", ar:"ما هي نقطة السيطرة (POC)؟" },
-    opts: {
-      en:["The highest price of the day","The price level with the highest traded volume","The opening price","A type of order"],
-      tr:["Günün en yüksek fiyatı","En yüksek işlem hacminin olduğu fiyat seviyesi","Açılış fiyatı","Bir emir türü"],
-      ar:["أعلى سعر في اليوم","مستوى السعر الذي شهد أعلى حجم تداول","سعر الافتتاح","نوع من الأوامر"]
-    },
-    correct: 1,
-    exp: {
-      en:"Point of Control is the price level where the most volume was traded. It acts like a magnet — price tends to return to POC. In a footprint chart, it's the row with the highest total volume. Key reference for support/resistance.",
-      tr:"Kontrol Noktası, en fazla hacmin işlem gördüğü fiyat seviyesidir. Mıknatıs gibi davranır — fiyat POC'a dönme eğilimindedir. Footprint grafikte en yüksek toplam hacme sahip satırdır. Destek/direnç için önemli referans noktası.",
-      ar:"نقطة السيطرة هي مستوى السعر الذي تم فيه أكبر حجم تداول. تعمل كمغناطيس — السعر يميل للعودة إلى POC. في شارت البصمة، هي الصف ذو أعلى حجم إجمالي. مرجع رئيسي للدعم/المقاومة."
-    }
-  },
-  {
-    q: { en:"Why do historical bars matter for backtesting?", tr:"Geçmiş barlar backtest için neden önemlidir?", ar:"لماذا تهم الشموع التاريخية في الاختبار التاريخي؟" },
-    opts: {
-      en:["They look nice on the chart","More bars = larger sample size = more statistically reliable results","They are required by the broker","They slow down your computer"],
-      tr:["Grafikte güzel görünürler","Daha fazla bar = daha büyük örneklem = istatistiksel olarak daha güvenilir sonuçlar","Broker tarafından gereklidir","Bilgisayarınızı yavaşlatır"],
-      ar:["تبدو جميلة على الشارت","شموع أكثر = عينة أكبر = نتائج أكثر موثوقية إحصائياً","مطلوبة من الوسيط","تبطئ الكمبيوتر"]
-    },
-    correct: 1,
-    exp: {
-      en:"Backtesting needs enough historical data to be meaningful. 50 trades is a guess. 500 trades is a pattern. More historical bars mean your strategy is tested across different market conditions — trends, ranges, crashes — making the results more trustworthy.",
-      tr:"Backtest'in anlamlı olması için yeterli geçmiş veriye ihtiyacı vardır. 50 işlem bir tahmindir. 500 işlem bir kalıptır. Daha fazla geçmiş bar, stratejinizin farklı piyasa koşullarında — trendler, yatay piyasalar, çöküşler — test edildiği anlamına gelir ve sonuçları daha güvenilir kılar.",
-      ar:"الاختبار التاريخي يحتاج بيانات كافية ليكون ذا معنى. 50 صفقة تخمين. 500 صفقة نمط. شموع تاريخية أكثر تعني اختبار استراتيجيتك عبر ظروف سوق مختلفة — اتجاهات، نطاقات، انهيارات — مما يجعل النتائج أكثر موثوقية."
-    }
-  },
-  {
-    q: { en:"What is the difference between market orders and limit orders in order flow?", tr:"Emir akışında piyasa emirleri ile limit emirleri arasındaki fark nedir?", ar:"ما الفرق بين أوامر السوق وأوامر الحد في تدفق الأوامر؟" },
-    opts: {
-      en:["They are identical","Market orders execute immediately; limit orders wait at a specific price","Limit orders are faster","Market orders are free"],
-      tr:["Aynıdırlar","Piyasa emirleri anında gerçekleşir; limit emirleri belirli bir fiyatta bekler","Limit emirleri daha hızlıdır","Piyasa emirleri ücretsizdir"],
-      ar:["متطابقة","أوامر السوق تُنفذ فوراً؛ أوامر الحد تنتظر عند سعر محدد","أوامر الحد أسرع","أوامر السوق مجانية"]
-    },
-    correct: 1,
-    exp: {
-      en:"Market orders are aggressive — they hit existing bids/asks and execute NOW. Limit orders are passive — they sit and wait at a price. In order flow analysis, market orders show urgency and intent. High market order activity at a level means someone wants in (or out) immediately.",
-      tr:"Piyasa emirleri agresiftir — mevcut alış/satış fiyatlarına çarpar ve HEMEN gerçekleşir. Limit emirleri pasiftir — bir fiyatta oturur ve bekler. Emir akışı analizinde piyasa emirleri aciliyet ve niyet gösterir. Bir seviyede yüksek piyasa emri aktivitesi, birisinin hemen girmek (veya çıkmak) istediği anlamına gelir.",
-      ar:"أوامر السوق عدوانية — تضرب العروض/الطلبات الموجودة وتُنفذ الآن. أوامر الحد سلبية — تجلس وتنتظر عند سعر محدد. في تحليل تدفق الأوامر، أوامر السوق تُظهر الإلحاح والنية. نشاط عالٍ لأوامر السوق عند مستوى يعني أن شخصاً يريد الدخول (أو الخروج) فوراً."
-    }
-  }
-];
-
-const tierResults = {
-  high: {
-    en:"Advanced — You're ready for all tiers including Footprint",
-    tr:"İleri Seviye — Footprint dahil tüm katmanlar için hazırsınız",
-    ar:"متقدم — أنت جاهز لجميع المستويات بما فيها Footprint"
-  },
-  mid: {
-    en:"Intermediate — Free/Basic tier is your starting point, explore Intrabar as you grow",
-    tr:"Orta Seviye — Free/Basic katmanı başlangıç noktanız, büyüdükçe İntrabar'ı keşfedin",
-    ar:"متوسط — المستوى المجاني/الأساسي نقطة انطلاقك، استكشف Intrabar مع تقدمك"
-  },
-  low: {
-    en:"Beginner — Start with Free tier and learn as you grow. Every expert was once a beginner",
-    tr:"Başlangıç — Free katmanıyla başlayın ve büyüdükçe öğrenin. Her uzman bir zamanlar başlangıçtı",
-    ar:"مبتدئ — ابدأ بالمستوى المجاني وتعلم مع الوقت. كل خبير كان مبتدئاً يوماً ما"
-  }
-};
-
-let quizCurrentQ = 0;
-let quizScore = 0;
-let quizAnswered = false;
-
-function openQuiz() {
-  quizCurrentQ = 0;
-  quizScore = 0;
-  quizAnswered = false;
-  document.getElementById('quizOverlay').classList.add('open');
-  document.getElementById('quizResult').classList.remove('show');
-  document.getElementById('quizBody').style.display = 'block';
-  document.body.style.overflow = 'hidden';
-  renderQuestion(0);
-}
-
-function closeQuiz() {
-  document.getElementById('quizOverlay').classList.remove('open');
-  document.body.style.overflow = '';
-}
-
-function renderQuestion(idx) {
-  const q = quizData[idx];
-  const lang = currentLang;
-  const total = quizData.length;
-
-  // Progress
-  const progLabels = { en:'Question', tr:'Soru', ar:'السؤال' };
-  const ofLabels = { en:'of', tr:'/', ar:'من' };
-  document.getElementById('quizProgressText').textContent =
-    `${progLabels[lang]} ${idx + 1} ${ofLabels[lang]} ${total}`;
-  document.getElementById('quizFill').style.width = ((idx + 1) / total * 100) + '%';
-
-  // Question text
-  document.getElementById('quizQ').textContent = q.q[lang];
-
-  // Options
-  const optsContainer = document.getElementById('quizOpts');
-  optsContainer.innerHTML = '';
-  const letters = ['A','B','C','D'];
-  q.opts[lang].forEach((opt, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'quiz-opt';
-    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
-    btn.onclick = () => selectAnswer(i);
-    optsContainer.appendChild(btn);
-  });
-
-  // Hide explanation & next
-  const expEl = document.getElementById('quizExp');
-  expEl.classList.remove('show','correct-exp','wrong-exp');
-  document.getElementById('quizNext').classList.remove('show');
-  quizAnswered = false;
-}
-
-function selectAnswer(idx) {
-  if (quizAnswered) return;
-  quizAnswered = true;
-
-  const q = quizData[quizCurrentQ];
-  const lang = currentLang;
-  const isCorrect = idx === q.correct;
-  if (isCorrect) quizScore++;
-
-  // Mark options
-  const opts = document.querySelectorAll('.quiz-opt');
-  opts.forEach((opt, i) => {
-    opt.classList.add('disabled');
-    if (i === q.correct) opt.classList.add('correct');
-    if (i === idx && !isCorrect) opt.classList.add('wrong');
-  });
-
-  // Show explanation (always — for both correct and wrong)
-  const expEl = document.getElementById('quizExp');
-  const correctLabels = { en:'✅ Correct!', tr:'✅ Doğru!', ar:'✅ صحيح!' };
-  const wrongLabels = { en:'❌ Incorrect', tr:'❌ Yanlış', ar:'❌ خطأ' };
-  const learnLabel = { en:'📖 Learn:', tr:'📖 Öğren:', ar:'📖 تعلّم:' };
-
-  if (isCorrect) {
-    expEl.className = 'quiz-explanation show correct-exp';
-    document.getElementById('expLabel').textContent = correctLabels[lang] + '  ' + learnLabel[lang];
-  } else {
-    expEl.className = 'quiz-explanation show wrong-exp';
-    const correctAnsLabels = { en:'Correct answer: ', tr:'Doğru cevap: ', ar:'الإجابة الصحيحة: ' };
-    document.getElementById('expLabel').textContent =
-      wrongLabels[lang] + '  —  ' + correctAnsLabels[lang] + q.opts[lang][q.correct] + '\n' + learnLabel[lang];
-  }
-  document.getElementById('expText').textContent = q.exp[lang];
-
-  // Show next button
-  const nextBtn = document.getElementById('quizNext');
-  if (quizCurrentQ < quizData.length - 1) {
-    nextBtn.classList.add('show');
-    // Update button text for last question
-  } else {
-    // Show "See Results" instead
-    nextBtn.classList.add('show');
-    const seeLabels = { en:'See Results', tr:'Sonuçları Gör', ar:'عرض النتائج' };
-    nextBtn.textContent = seeLabels[lang];
-  }
-
-  // Update lang spans in next button
-  updateLangElements();
-}
-
-function nextQuestion() {
-  quizCurrentQ++;
-  if (quizCurrentQ >= quizData.length) {
-    showResults();
+// ── Search / filter ──
+function filterSections(query){
+  const q=query.toLowerCase().trim();
+  const allSections=document.querySelectorAll('.section');
+  const dividers=document.querySelectorAll('.divider');
+  if(!q){
+    allSections.forEach(s=>s.classList.remove('hidden'));
+    dividers.forEach(d=>d.style.display='');
     return;
   }
-  renderQuestion(quizCurrentQ);
-}
-
-function showResults() {
-  const lang = currentLang;
-  document.getElementById('quizBody').style.display = 'none';
-  const resultEl = document.getElementById('quizResult');
-  resultEl.classList.add('show');
-
-  const scoreEl = document.getElementById('quizScore');
-  scoreEl.textContent = quizScore + ' / 20';
-
-  let tier;
-  if (quizScore >= 15) { tier = 'high'; scoreEl.className = 'score high'; }
-  else if (quizScore >= 8) { tier = 'mid'; scoreEl.className = 'score mid'; }
-  else { tier = 'low'; scoreEl.className = 'score low'; }
-
-  document.getElementById('quizTier').textContent = tierResults[tier][lang];
-  document.getElementById('quizVoteLink').href = pollLinks[lang];
-  updateLangElements();
-}
-
-function updateLangElements() {
-  document.querySelectorAll('[data-lang]').forEach(el => {
-    const isMatch = el.getAttribute('data-lang') === currentLang;
-    if (el.tagName === 'SPAN' || el.tagName === 'A') {
-      el.style.display = isMatch ? 'inline' : 'none';
-    } else {
-      el.style.display = isMatch ? 'block' : 'none';
-    }
+  allSections.forEach(s=>{
+    const searchData=(s.getAttribute('data-search')||'')+' '+s.textContent.toLowerCase();
+    const match=searchData.includes(q);
+    s.classList.toggle('hidden',!match);
+  });
+  dividers.forEach(d=>{
+    const next=d.nextElementSibling;
+    if(next&&next.classList.contains('hidden')){d.style.display='none'}else{d.style.display=''}
   });
 }
 
-/* ═══════════════════════════════════════════════
-   SCROLL ANIMATIONS (Intersection Observer)
-   ═══════════════════════════════════════════════ */
-document.addEventListener('DOMContentLoaded', () => {
-  // Initial lang setup
-  updateLangElements();
-
-  // Intersection Observer for scroll-triggered animations
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.animationPlayState = 'running';
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.anim-up, .anim-fade').forEach(el => {
-    el.style.animationPlayState = 'paused';
-    observer.observe(el);
-  });
-
-  // Fix: hero always visible
-  document.querySelectorAll('.hero .anim-up').forEach(el => {
-    el.style.animationPlayState = 'running';
-  });
-});
+// ── Close sidebar on nav click (mobile) ──
+navLinks.forEach(l=>{l.addEventListener('click',()=>{
+  if(window.innerWidth<=900){toggleSidebar()}
+})});
 </script>
 </body>
 </html>
